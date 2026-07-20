@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&display=swap');
 @layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -67,53 +67,66 @@
 }
 
 :root {
+  /* Pure white background */
   --background: 0 0% 100%;
   --foreground: 0 0% 7%;
-  --card: 0 0% 98%;
+
+  /* Cards — white with very soft shadow */
+  --card: 0 0% 100%;
   --card-foreground: 0 0% 7%;
-  --card-border: 0 0% 92%;
+  --card-border: 220 13% 91%;
+
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 7%;
-  --popover-border: 0 0% 92%;
+  --popover-border: 220 13% 91%;
+
+  /* Primary — black */
   --primary: 0 0% 7%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 96%;
+
+  /* Secondary — very light gray */
+  --secondary: 220 14% 96%;
   --secondary-foreground: 0 0% 7%;
-  --muted: 0 0% 96%;
-  --muted-foreground: 0 0% 40%;
-  --accent: 0 0% 96%;
+
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 46%;
+
+  --accent: 220 14% 96%;
   --accent-foreground: 0 0% 7%;
+
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --border: 0 0% 92%;
-  --input: 0 0% 92%;
+
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
   --ring: 0 0% 7%;
 
-  --chart-1: 0 0% 7%;
-  --chart-2: 0 0% 40%;
-  --chart-3: 0 0% 60%;
-  --chart-4: 0 0% 80%;
-  --chart-5: 0 0% 90%;
+  --chart-1: 0 0% 15%;
+  --chart-2: 220 13% 40%;
+  --chart-3: 160 60% 45%;
+  --chart-4: 38 90% 55%;
+  --chart-5: 262 75% 55%;
 
-  --sidebar: 0 0% 7%;
-  --sidebar-foreground: 0 0% 96%;
-  --sidebar-border: 0 0% 14%;
-  --sidebar-primary: 0 0% 96%;
-  --sidebar-primary-foreground: 0 0% 7%;
-  --sidebar-accent: 0 0% 14%;
-  --sidebar-accent-foreground: 0 0% 96%;
-  --sidebar-ring: 0 0% 60%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 0 0% 7%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-primary: 0 0% 7%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 220 14% 96%;
+  --sidebar-accent-foreground: 0 0% 7%;
+  --sidebar-ring: 220 13% 91%;
 
-  --radius: 0.875rem;
+  --radius: 0.75rem;
   --app-font-sans: 'Inter', sans-serif;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-float: 0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lift: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.06);
 
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0, 0, 0, 0.03);
-  --elevate-2: rgba(0, 0, 0, 0.08);
+  --elevate-2: rgba(0, 0, 0, 0.07);
 
   --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
@@ -125,43 +138,40 @@
 }
 
 .dark {
-  --background: 0 0% 7%;
+  --background: 0 0% 6%;
   --foreground: 0 0% 98%;
-  --card: 0 0% 10%;
+  --card: 0 0% 9%;
   --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 15%;
-  --popover: 0 0% 7%;
+  --card-border: 0 0% 14%;
+  --popover: 0 0% 6%;
   --popover-foreground: 0 0% 98%;
-  --popover-border: 0 0% 15%;
+  --popover-border: 0 0% 14%;
   --primary: 0 0% 98%;
-  --primary-foreground: 0 0% 7%;
-  --secondary: 0 0% 15%;
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 14%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 15%;
-  --muted-foreground: 0 0% 65%;
-  --accent: 0 0% 15%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 55%;
+  --accent: 0 0% 14%;
   --accent-foreground: 0 0% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 15%;
-  --input: 0 0% 15%;
+  --border: 0 0% 14%;
+  --input: 0 0% 14%;
   --ring: 0 0% 83.1%;
-  
-  --chart-1: 0 0% 98%;
-  --chart-2: 0 0% 65%;
-  --chart-3: 0 0% 45%;
-  --chart-4: 0 0% 25%;
-  --chart-5: 0 0% 15%;
-
-  --sidebar: 0 0% 10%;
+  --chart-1: 0 0% 85%;
+  --chart-2: 220 13% 60%;
+  --chart-3: 160 60% 50%;
+  --chart-4: 38 90% 60%;
+  --chart-5: 262 75% 65%;
+  --sidebar: 0 0% 9%;
   --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 0 0% 15%;
+  --sidebar-border: 0 0% 14%;
   --sidebar-primary: 0 0% 98%;
-  --sidebar-primary-foreground: 0 0% 7%;
-  --sidebar-accent: 0 0% 15%;
+  --sidebar-primary-foreground: 0 0% 6%;
+  --sidebar-accent: 0 0% 14%;
   --sidebar-accent-foreground: 0 0% 98%;
   --sidebar-ring: 0 0% 83.1%;
-
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
@@ -170,10 +180,48 @@
 @layer base {
   * {
     @apply border-border;
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans bg-background text-foreground;
   }
+}
+
+/* Glass card utility */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-float);
+}
+
+/* Premium button */
+.btn-primary {
+  background: #111111;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+}
+.btn-primary:hover {
+  background: #1a1a1a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+}
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.12);
 }
 
 @layer utilities {

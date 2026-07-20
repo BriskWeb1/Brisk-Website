@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useListEmployees, useCreateEmployee, useUpdateEmployee, useDeleteEmployee } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
 import { Plus, Mail, Phone, MoreHorizontal, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useQueryClient } from "@tanstack/react-query";
@@ -34,7 +34,7 @@ export default function Employees() {
   const updateEmployee = useUpdateEmployee();
   const deleteEmployee = useDeleteEmployee();
   const queryClient = useQueryClient();
-  
+
   const [open, setOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<any>(null);
   const [filter, setFilter] = useState("all");
@@ -100,152 +100,170 @@ export default function Employees() {
 
   return (
     <DashboardLayout title="Team">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-        <Tabs defaultValue="all" onValueChange={setFilter} className="w-full sm:w-auto">
-          <TabsList>
-            <TabsTrigger value="all">All Members</TabsTrigger>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="on_leave">On Leave</TabsTrigger>
-            <TabsTrigger value="inactive">Inactive</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button><Plus className="w-4 h-4 mr-2" /> Add Team Member</Button>
-          </SheetTrigger>
-          <SheetContent className="sm:max-w-md overflow-y-auto">
-            <SheetHeader className="mb-6">
-              <SheetTitle>{editingEmployee ? "Edit Team Member" : "Add Team Member"}</SheetTitle>
-            </SheetHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                <FormField control={form.control} name="name" render={({ field }) => (
-                  <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="email" render={({ field }) => (
-                  <FormItem><FormLabel>Email Address</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField control={form.control} name="role" render={({ field }) => (
-                    <FormItem><FormLabel>Job Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                  )} />
-                  <FormField control={form.control} name="department" render={({ field }) => (
-                    <FormItem><FormLabel>Department</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                  )} />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField control={form.control} name="phone" render={({ field }) => (
-                    <FormItem><FormLabel>Phone (Optional)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                  )} />
-                  <FormField control={form.control} name="status" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Status</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                        <SelectContent>
-                          <SelectItem value="active">Active</SelectItem>
-                          <SelectItem value="on_leave">On Leave</SelectItem>
-                          <SelectItem value="inactive">Inactive</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                </div>
-                <FormField control={form.control} name="startDate" render={({ field }) => (
-                  <FormItem><FormLabel>Start Date (Optional)</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <div className="pt-4">
-                  <Button type="submit" className="w-full" disabled={createEmployee.isPending || updateEmployee.isPending}>
-                    {editingEmployee ? "Save Changes" : "Add Member"}
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </SheetContent>
-        </Sheet>
-      </div>
-
-      <div className="bg-white border border-[#EAEAEA] shadow-sm rounded-xl overflow-hidden min-h-[400px]">
-        {isLoading ? (
-          <div className="h-full w-full animate-pulse bg-secondary/20" />
-        ) : filteredEmployees.length === 0 ? (
-          <EmptyState 
-            icon={Users} 
-            title="No team members found" 
-            description={employees?.length === 0 ? "Add your first team member to build your directory." : "No team members match this filter."}
-            action={employees?.length === 0 ? "Add Member" : undefined}
-            onAction={() => setOpen(true)}
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-[#F7F7F7] text-muted-foreground text-xs uppercase font-semibold tracking-wider border-b border-[#EAEAEA]">
-                <tr>
-                  <th className="px-6 py-4 font-semibold w-[300px]">Team Member</th>
-                  <th className="px-6 py-4 font-semibold">Role</th>
-                  <th className="px-6 py-4 font-semibold">Contact</th>
-                  <th className="px-6 py-4 font-semibold">Status</th>
-                  <th className="px-6 py-4 font-semibold">Start Date</th>
-                  <th className="px-6 py-4 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EAEAEA]">
-                {filteredEmployees.map((emp) => (
-                  <tr key={emp.id} className="hover:bg-secondary/20 transition-colors group">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="w-9 h-9 border border-[#EAEAEA]">
-                          <AvatarImage src={emp.avatarUrl || ''} />
-                          <AvatarFallback className="bg-primary/5 text-primary font-semibold text-xs">{emp.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="font-semibold text-foreground">{emp.name}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="font-medium text-foreground">{emp.role}</div>
-                      <div className="text-xs text-muted-foreground">{emp.department || '—'}</div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Mail className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate max-w-[150px]">{emp.email}</span>
-                      </div>
-                      {emp.phone && (
-                        <div className="flex items-center gap-2 text-muted-foreground mt-1">
-                          <Phone className="w-3.5 h-3.5 shrink-0" />
-                          <span>{emp.phone}</span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4"><StatusBadge value={emp.status} /></td>
-                    <td className="px-6 py-4 text-muted-foreground">
-                      {emp.startDate ? new Date(emp.startDate).toLocaleDateString() : '—'}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button className="p-2 text-muted-foreground hover:text-foreground rounded-md opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus:outline-none">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openEdit(emp)}>Edit Member</DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem onClick={() => handleDelete(emp.id)} className="text-red-600 focus:text-red-600">Remove</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Directory</p>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Team</h1>
           </div>
-        )}
-      </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
+            <Tabs defaultValue="all" onValueChange={setFilter} className="w-full sm:w-auto">
+              <TabsList>
+                <TabsTrigger value="all">All Members</TabsTrigger>
+                <TabsTrigger value="active">Active</TabsTrigger>
+                <TabsTrigger value="on_leave">On Leave</TabsTrigger>
+                <TabsTrigger value="inactive">Inactive</TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <motion.button
+                  whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}
+                  whileTap={{ scale: 0.98 }}
+                  className="bg-[#111111] text-white rounded-xl px-4 py-2 text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" /> Add Team Member
+                </motion.button>
+              </SheetTrigger>
+              <SheetContent className="sm:max-w-md overflow-y-auto">
+                <SheetHeader className="mb-6">
+                  <SheetTitle>{editingEmployee ? "Edit Team Member" : "Add Team Member"}</SheetTitle>
+                </SheetHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                    <FormField control={form.control} name="name" render={({ field }) => (
+                      <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="email" render={({ field }) => (
+                      <FormItem><FormLabel>Email Address</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField control={form.control} name="role" render={({ field }) => (
+                        <FormItem><FormLabel>Job Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="department" render={({ field }) => (
+                        <FormItem><FormLabel>Department</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField control={form.control} name="phone" render={({ field }) => (
+                        <FormItem><FormLabel>Phone (Optional)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="status" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Status</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                              <SelectItem value="active">Active</SelectItem>
+                              <SelectItem value="on_leave">On Leave</SelectItem>
+                              <SelectItem value="inactive">Inactive</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                    </div>
+                    <FormField control={form.control} name="startDate" render={({ field }) => (
+                      <FormItem><FormLabel>Start Date (Optional)</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <div className="pt-4">
+                      <motion.button
+                        whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}
+                        whileTap={{ scale: 0.98 }}
+                        type="submit"
+                        className="w-full bg-[#111111] text-white rounded-xl py-2.5 text-[13px] font-semibold disabled:opacity-50"
+                        disabled={createEmployee.isPending || updateEmployee.isPending}
+                      >
+                        {editingEmployee ? "Save Changes" : "Add Member"}
+                      </motion.button>
+                    </div>
+                  </form>
+                </Form>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
+          {isLoading ? (
+            <div className="h-full w-full animate-pulse bg-gray-50" />
+          ) : filteredEmployees.length === 0 ? (
+            <EmptyState
+              icon={Users}
+              title="No team members found"
+              description={employees?.length === 0 ? "Add your first team member to build your directory." : "No team members match this filter."}
+              action={employees?.length === 0 ? "Add Member" : undefined}
+              onAction={() => setOpen(true)}
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                  <tr>
+                    <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3 w-[300px]">Team Member</th>
+                    <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3">Role</th>
+                    <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3">Contact</th>
+                    <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3">Status</th>
+                    <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3">Start Date</th>
+                    <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredEmployees.map((emp) => (
+                    <tr key={emp.id} className="hover:bg-[#FAFAFA] transition-colors group border-b border-[#F3F4F6]">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="w-9 h-9 border border-[#E5E7EB]">
+                            <AvatarImage src={emp.avatarUrl || ''} />
+                            <AvatarFallback className="bg-gray-100 text-gray-600 font-semibold text-xs">{emp.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div className="text-[13px] font-semibold text-gray-700">{emp.name}</div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="text-[13px] font-medium text-gray-700">{emp.role}</div>
+                        <div className="text-[11px] text-gray-400">{emp.department || '—'}</div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2 text-gray-400">
+                          <Mail className="w-3.5 h-3.5 shrink-0" />
+                          <span className="text-[13px] truncate max-w-[150px]">{emp.email}</span>
+                        </div>
+                        {emp.phone && (
+                          <div className="flex items-center gap-2 mt-1 text-gray-400">
+                            <Phone className="w-3.5 h-3.5 shrink-0" />
+                            <span className="text-[13px]">{emp.phone}</span>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5"><StatusBadge value={emp.status} /></td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400">
+                        {emp.startDate ? new Date(emp.startDate).toLocaleDateString() : '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button className="p-2 rounded-md opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus:outline-none text-gray-400">
+                              <MoreHorizontal className="w-4 h-4" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => openEdit(emp)}>Edit Member</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => handleDelete(emp.id)} className="text-red-600 focus:text-red-600">Remove</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </motion.div>
     </DashboardLayout>
   );
 }

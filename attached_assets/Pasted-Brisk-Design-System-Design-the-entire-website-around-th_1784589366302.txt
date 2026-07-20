@@ -1,0 +1,219 @@
+Brisk Design System
+
+Design the entire website around the uploaded Brisk logo. The logo defines the visual identity: minimal, bold, geometric, modern, trustworthy, and premium.
+
+Design Philosophy
+
+Create a premium SaaS experience inspired by Apple, Linear, Notion, Arc Browser, Stripe, and Vercel.
+
+The interface should feel calm, elegant, and effortless—not flashy or overly colorful.
+
+Every page should emphasize clarity, whitespace, smooth animations, and excellent typography.
+
+Avoid visual clutter.
+
+The website should communicate professionalism, reliability, and speed.
+
+Color Palette
+
+Primary Background: #FFFFFF
+
+Secondary Background: #F8F8F8
+
+Card Background: #FAFAFA
+
+Primary Text: #111111
+
+Secondary Text: #6B7280
+
+Borders: #E5E7EB
+
+Buttons: #111111
+
+Button Hover: #222222
+
+Button Text: #FFFFFF
+
+Input Background: #FFFFFF
+
+Input Border: #D1D5DB
+
+Success: #16A34A
+
+Warning: #F59E0B
+
+Error: #DC2626
+
+Never use bright colors or rainbow accents.
+
+The primary identity should remain black, white, and subtle gray tones.
+
+Visual Style
+
+Minimalistic
+
+Premium
+
+Elegant
+
+Professional
+
+Honest
+
+Modern
+
+Timeless
+
+Soft shadows
+
+Rounded corners (14–16px)
+
+Thin borders
+
+Lots of whitespace
+
+Balanced layouts
+
+Smooth spacing
+
+Large typography
+
+Beautiful hierarchy
+
+Typography
+
+Font: Inter
+
+Headings: Bold (700)
+
+Titles: Semi Bold (600)
+
+Body: Regular (400)
+
+Large headlines with generous spacing.
+
+Readable paragraphs.
+
+No decorative fonts.
+
+Buttons
+
+Large rounded buttons
+
+Black background
+
+White text
+
+Smooth hover animation
+
+Subtle scaling on hover
+
+Soft transition (200ms)
+
+No flashy effects.
+
+Cards
+
+Rounded corners
+
+Light gray background
+
+Thin border
+
+Soft shadow
+
+Comfortable padding
+
+Hover elevation animation
+
+Inputs
+
+Rounded
+
+Minimal borders
+
+Subtle focus ring
+
+Smooth animations
+
+Large clickable areas
+
+Navigation
+
+Sticky top navigation
+
+Transparent at top
+
+Solid white on scroll
+
+Simple links
+
+Minimal icons
+
+Clean spacing
+
+Dashboard Style
+
+Modern left sidebar
+
+Floating cards
+
+Beautiful widgets
+
+Large charts
+
+Minimal icons
+
+Soft separators
+
+Professional spacing
+
+No clutter
+
+Everything aligned perfectly.
+
+Icons
+
+Use Lucide Icons.
+
+Simple outline icons only.
+
+No colorful illustrations.
+
+No emojis.
+
+Animations
+
+Use Framer Motion.
+
+Fade In
+
+Slide Up
+
+Scale Hover
+
+Smooth Page Transition
+
+Button Hover
+
+Card Hover
+
+Loading Skeletons
+
+Nothing should feel slow or distracting.
+
+Overall Feeling
+
+The website should feel like:
+
+Apple's simplicity
+Linear's cleanliness
+Notion's organization
+Stripe's professionalism
+Vercel's elegance
+
+Users should immediately feel:
+
+"This is premium, trustworthy, and incredibly organized."
+
+The design must stay consistent with the uploaded Brisk logo by using a monochrome design language with black, white, and soft gray tones, generous whitespace, clean typography, subtle animations, and a polished, modern SaaS aesthetic. It should look like a product that people would happily pay for and use every day.

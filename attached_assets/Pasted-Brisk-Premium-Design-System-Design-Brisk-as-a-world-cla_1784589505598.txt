@@ -1,0 +1,446 @@
+Brisk — Premium Design System
+
+Design Brisk as a world-class premium SaaS platform. The design should immediately communicate luxury, professionalism, trust, speed, and simplicity.
+
+The uploaded Brisk logo is the foundation of the brand. Every page should feel like it belongs to the same ecosystem.
+
+The overall experience should feel like a product made by Apple with the usability of Linear and the polish of Stripe.
+
+Design Inspiration
+
+Take inspiration from:
+
+Apple
+Linear
+Stripe
+Vercel
+Arc Browser
+Raycast
+Notion
+Framer
+Pitch
+Resend
+
+Do not copy any design directly.
+
+Create a unique identity for Brisk.
+
+Overall Style
+
+Premium
+
+Minimal
+
+Modern
+
+Elegant
+
+Luxury
+
+Clean
+
+Professional
+
+High-end
+
+Soft
+
+Fast
+
+Beautiful
+
+Balanced
+
+Confident
+
+Every page should feel expensive.
+
+Color Palette
+
+Primary Background
+Pure White (#FFFFFF)
+
+Secondary Background
+Very Light Gray (#F7F7F7)
+
+Cards
+White (#FFFFFF)
+
+Primary Text
+#111111
+
+Secondary Text
+#6B7280
+
+Borders
+#E5E7EB
+
+Primary Button
+#111111
+
+Button Text
+White
+
+Hover
+#1A1A1A
+
+Success
+#16A34A
+
+Warning
+#F59E0B
+
+Danger
+#DC2626
+
+Never use colorful gradients.
+
+Keep everything monochrome.
+
+Use shadows instead of colors.
+
+3D Design Language
+
+Introduce subtle premium 3D elements throughout the website.
+
+Examples:
+
+• Floating glass cards
+
+• Soft 3D dashboard widgets
+
+• Floating project cards
+
+• Layered pricing cards
+
+• Elevated statistics panels
+
+• Floating calendar blocks
+
+• Soft realistic shadows
+
+• Glass morphism with light blur
+
+• Floating dashboard preview
+
+• Slight perspective transforms
+
+• Premium reflections
+
+• Rounded layered UI
+
+The 3D should be elegant.
+
+Never cartoonish.
+
+Never playful.
+
+Think Apple VisionOS.
+
+Hero Section
+
+Large 3D dashboard floating above the background.
+
+Dashboard should slightly rotate with mouse movement.
+
+Floating cards:
+
+Projects
+
+Calendar
+
+Meetings
+
+Revenue
+
+Tasks
+
+Employees
+
+Notifications
+
+Analytics
+
+Cards should cast realistic shadows.
+
+Subtle glass effect.
+
+Very smooth animation.
+
+Background
+
+Minimal.
+
+Pure white.
+
+Very soft lighting.
+
+Occasional blurred circular lights.
+
+Tiny floating particles.
+
+Soft depth.
+
+No distracting graphics.
+
+Cards
+
+Floating
+
+Rounded (18-24px)
+
+Soft shadows
+
+Thin borders
+
+Glass effect
+
+Hover lift animation
+
+Depth layers
+
+Perfect spacing
+
+Premium appearance
+
+Buttons
+
+Rounded
+
+Bold
+
+Black
+
+White text
+
+Smooth hover
+
+Slight lift
+
+Tiny shadow
+
+Premium click animation
+
+Inputs
+
+Large
+
+Rounded
+
+Glass border
+
+Smooth focus glow
+
+Minimal
+
+Professional
+
+Dashboard
+
+Create one of the most beautiful SaaS dashboards possible.
+
+Use:
+
+Floating cards
+
+Modern sidebar
+
+Interactive charts
+
+Activity feed
+
+Analytics
+
+Recent projects
+
+Upcoming meetings
+
+Calendar
+
+Financial summary
+
+Employee overview
+
+Quick actions
+
+Everything should have depth.
+
+Sidebar
+
+Floating sidebar
+
+Rounded
+
+Glass effect
+
+Collapsible
+
+Smooth animations
+
+Modern icons
+
+Beautiful spacing
+
+Active indicator
+
+Animations
+
+Use Framer Motion.
+
+Animations should feel like Apple.
+
+Fade
+
+Scale
+
+Slide
+
+Spring physics
+
+Soft hover
+
+Button ripple
+
+Card elevation
+
+Sidebar transition
+
+Modal animations
+
+Loading skeletons
+
+Smooth page transitions
+
+Nothing should feel abrupt.
+
+Typography
+
+Use Inter.
+
+Large headings.
+
+Comfortable spacing.
+
+Excellent readability.
+
+Bold hierarchy.
+
+Professional alignment.
+
+Icons
+
+Use Lucide Icons.
+
+Thin outline icons.
+
+Minimal.
+
+Consistent.
+
+Illustrations
+
+Instead of flat illustrations, use premium 3D objects.
+
+Examples:
+
+3D Calendar
+
+3D Folder
+
+3D Task Card
+
+3D Analytics Chart
+
+3D Coins
+
+3D Documents
+
+3D Workspace
+
+3D Team
+
+3D Notifications
+
+Everything should match the monochrome color palette.
+
+Pricing Cards
+
+Center card slightly larger.
+
+Floating effect.
+
+Premium shadow.
+
+Smooth hover.
+
+Animated border glow.
+
+Professional comparison table.
+
+Beautiful billing toggle.
+
+Dashboard Widgets
+
+Each widget should feel like a physical object.
+
+Rounded
+
+Floating
+
+Interactive
+
+Soft shadow
+
+Glass edge
+
+Hover movement
+
+Subtle depth
+
+Micro Interactions
+
+Hover animations
+
+Card tilt
+
+Button lift
+
+Smooth loading
+
+Animated counters
+
+Progress animations
+
+Expandable sections
+
+Accordion animations
+
+Toast notifications
+
+Success animations
+
+Responsive Design
+
+Perfect on:
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+No feature should break.
+
+Spacing should remain premium on every device.
+
+Final Feel
+
+The finished website should feel like a $100 million startup.
+
+When someone lands on Brisk, they should immediately think:
+
+"This looks like software built by Apple for modern businesses."
+
+Every page should feel premium, calm, luxurious, and trustworthy. Use a monochrome palette inspired by the Brisk logo, subtle glassmorphism, realistic 3D floating UI elements, soft lighting, layered depth, smooth Apple-like animations, and meticulous spacing. Avoid bright colors, clutter, fake marketing elements, or unnecessary decoration. The design should be memorable, elegant, and worthy of a premium SaaS subscription.

@@ -1,99 +1,275 @@
 import React, { useState } from "react";
-import { Sidebar } from "./Sidebar";
 import { useUser, useClerk } from "@clerk/react";
-import { Menu, Bell, LogOut, Settings as SettingsIcon } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard, FolderKanban, CheckSquare, Calendar, Video,
+  DollarSign, FileText, Users, UserSquare, StickyNote,
+  Bell, CreditCard, Settings as SettingsIcon, LogOut,
+  ChevronLeft, ChevronRight, Search,
+} from "lucide-react";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link, useLocation } from "wouter";
 
-export function DashboardLayout({ children, title }: { children: React.ReactNode, title?: string }) {
+const NAV = [
+  { href: "/dashboard",             icon: LayoutDashboard, label: "Home"      },
+  { href: "/dashboard/projects",    icon: FolderKanban,    label: "Projects"  },
+  { href: "/dashboard/tasks",       icon: CheckSquare,     label: "Tasks"     },
+  { href: "/dashboard/calendar",    icon: Calendar,        label: "Calendar"  },
+  { href: "/dashboard/meetings",    icon: Video,           label: "Meetings"  },
+  { href: "/dashboard/finance",     icon: DollarSign,      label: "Finance"   },
+  { href: "/dashboard/invoices",    icon: FileText,        label: "Invoices"  },
+  { href: "/dashboard/employees",   icon: Users,           label: "Team"      },
+  { href: "/dashboard/clients",     icon: UserSquare,      label: "Clients"   },
+  { href: "/dashboard/notes",       icon: StickyNote,      label: "Notes"     },
+  { href: "/dashboard/notifications",icon: Bell,           label: "Inbox"     },
+];
+
+const SIDEBAR_W = 228;
+const SIDEBAR_COLLAPSED_W = 64;
+
+export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
   const { signOut } = useClerk();
   const [location] = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  let pageTitle = title;
-  if (!pageTitle) {
-    if (location === "/dashboard") pageTitle = "Home";
-    else if (location.startsWith("/dashboard/projects/")) pageTitle = "Project Detail";
-    else if (location.startsWith("/dashboard/projects")) pageTitle = "Projects";
-    else if (location.startsWith("/dashboard/tasks")) pageTitle = "Tasks";
-    else if (location.startsWith("/dashboard/calendar")) pageTitle = "Calendar";
-    else if (location.startsWith("/dashboard/meetings")) pageTitle = "Meetings";
-    else if (location.startsWith("/dashboard/finance")) pageTitle = "Finance";
-    else if (location.startsWith("/dashboard/invoices")) pageTitle = "Invoices";
-    else if (location.startsWith("/dashboard/employees")) pageTitle = "Team";
-    else if (location.startsWith("/dashboard/clients")) pageTitle = "Clients";
-    else if (location.startsWith("/dashboard/notes")) pageTitle = "Notes";
-    else if (location.startsWith("/dashboard/notifications")) pageTitle = "Notifications";
-    else if (location.startsWith("/dashboard/billing")) pageTitle = "Billing";
-    else if (location.startsWith("/dashboard/settings")) pageTitle = "Settings";
-    else pageTitle = "Dashboard";
-  }
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? location === "/dashboard"
+      : location.startsWith(href);
+
+  const initials = user?.firstName && user?.lastName
+    ? `${user.firstName[0]}${user.lastName[0]}`
+    : user?.firstName?.[0] ?? "U";
+
+  const sidebarW = collapsed ? SIDEBAR_COLLAPSED_W : SIDEBAR_W;
 
   return (
-    <div className="min-h-screen bg-[#F7F7F7] text-foreground font-sans flex">
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 md:hidden" 
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-      
-      {/* Sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-60 transform transition-transform duration-200 ease-in-out md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <Sidebar onClose={() => setSidebarOpen(false)} />
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 md:ml-60 min-h-screen">
-        <header className="h-16 sticky top-0 z-30 border-b border-[#EAEAEA] bg-white px-4 md:px-8 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-4">
-            <button className="md:hidden p-2 -ml-2 text-muted-foreground hover:text-foreground" onClick={() => setSidebarOpen(true)}>
-              <Menu className="w-5 h-5" />
+    <div
+      className="min-h-screen"
+      style={{ background: "#F7F7F7", fontFamily: "'Inter', sans-serif" }}
+    >
+      {/* ── Floating glass sidebar ── */}
+      <motion.aside
+        animate={{ width: sidebarW }}
+        transition={{ type: "spring", stiffness: 320, damping: 32 }}
+        style={{
+          position: "fixed",
+          top: 12,
+          left: 12,
+          bottom: 12,
+          width: sidebarW,
+          background: "rgba(255,255,255,0.90)",
+          backdropFilter: "blur(24px)",
+          WebkitBackdropFilter: "blur(24px)",
+          border: "1px solid rgba(0,0,0,0.07)",
+          borderRadius: 20,
+          boxShadow: "0 2px 8px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.05)",
+          display: "flex",
+          flexDirection: "column",
+          padding: "14px 10px",
+          zIndex: 40,
+          overflow: "hidden",
+        }}
+      >
+        {/* Logo row */}
+        <div className="flex items-center justify-between mb-5 px-1">
+          <AnimatePresence initial={false}>
+            {!collapsed && (
+              <motion.div
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.15 }}
+                className="flex items-center gap-2"
+              >
+                <div className="w-7 h-7 rounded-lg bg-[#111] flex items-center justify-center shrink-0">
+                  <img src="/logo.png" alt="" className="w-4 h-4" style={{ filter: "brightness(0) invert(1)" }} />
+                </div>
+                <span className="font-bold text-[15px] tracking-tight text-[#111]">Brisk</span>
+              </motion.div>
+            )}
+            {collapsed && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="w-7 h-7 rounded-lg bg-[#111] flex items-center justify-center mx-auto"
+              >
+                <img src="/logo.png" alt="" className="w-4 h-4" style={{ filter: "brightness(0) invert(1)" }} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+          {!collapsed && (
+            <button
+              onClick={() => setCollapsed(true)}
+              className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
             </button>
-            <h1 className="text-xl font-bold text-foreground hidden sm:block">{pageTitle}</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard/notifications" className="p-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-full transition-colors relative">
-              <Bell className="w-5 h-5" />
+          )}
+        </div>
+
+        {/* Nav items */}
+        <nav className="flex-1 flex flex-col gap-0.5">
+          {NAV.map(({ href, icon: Icon, label }) => {
+            const active = isActive(href);
+            return (
+              <Link key={href} href={href}>
+                <motion.div
+                  whileHover={{ x: active ? 0 : 2 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className="flex items-center rounded-xl cursor-pointer transition-all"
+                  style={{
+                    gap: collapsed ? 0 : 10,
+                    padding: collapsed ? "9px" : "9px 10px",
+                    justifyContent: collapsed ? "center" : "flex-start",
+                    background: active ? "#111" : "transparent",
+                    color: active ? "#fff" : "#6B7280",
+                  }}
+                  title={collapsed ? label : undefined}
+                >
+                  <Icon className="shrink-0" style={{ width: 16, height: 16, opacity: active ? 1 : 0.75 }} />
+                  <AnimatePresence initial={false}>
+                    {!collapsed && (
+                      <motion.span
+                        initial={{ opacity: 0, width: 0 }}
+                        animate={{ opacity: 1, width: "auto" }}
+                        exit={{ opacity: 0, width: 0 }}
+                        transition={{ duration: 0.15 }}
+                        className="text-[13px] font-medium whitespace-nowrap overflow-hidden"
+                      >
+                        {label}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Expand button when collapsed */}
+        {collapsed && (
+          <button
+            onClick={() => setCollapsed(false)}
+            className="mx-auto mt-2 p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* Bottom: settings + user */}
+        <div className="mt-3 flex flex-col gap-0.5 border-t pt-3" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+          {[
+            { href: "/dashboard/billing",  icon: CreditCard,   label: "Billing"  },
+            { href: "/dashboard/settings", icon: SettingsIcon, label: "Settings" },
+          ].map(({ href, icon: Icon, label }) => (
+            <Link key={href} href={href}>
+              <div
+                className="flex items-center rounded-xl cursor-pointer text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-colors"
+                style={{ gap: collapsed ? 0 : 10, padding: collapsed ? "8px" : "8px 10px", justifyContent: collapsed ? "center" : "flex-start" }}
+                title={collapsed ? label : undefined}
+              >
+                <Icon style={{ width: 15, height: 15, flexShrink: 0 }} />
+                {!collapsed && <span className="text-[13px] font-medium">{label}</span>}
+              </div>
             </Link>
-            <DropdownMenu>
-              <DropdownMenuTrigger className="focus:outline-none">
-                <Avatar className="h-9 w-9 border border-border">
+          ))}
+
+          {/* User avatar */}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="focus:outline-none mt-1 w-full">
+              <div
+                className="flex items-center rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                style={{ gap: collapsed ? 0 : 8, padding: collapsed ? "6px" : "6px 8px", justifyContent: collapsed ? "center" : "flex-start" }}
+              >
+                <Avatar className="h-7 w-7 shrink-0">
                   <AvatarImage src={user?.imageUrl} />
-                  <AvatarFallback className="bg-primary/10 text-primary font-medium">{user?.firstName?.[0] || 'U'}</AvatarFallback>
+                  <AvatarFallback className="text-[11px] font-bold bg-[#111] text-white">{initials}</AvatarFallback>
                 </Avatar>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user?.fullName}</p>
-                    <p className="text-xs leading-none text-muted-foreground">{user?.primaryEmailAddress?.emailAddress}</p>
+                {!collapsed && (
+                  <div className="text-left overflow-hidden">
+                    <p className="text-[12px] font-semibold text-gray-900 leading-none truncate">{user?.firstName}</p>
+                    <p className="text-[10px] text-gray-400 truncate mt-0.5">{user?.primaryEmailAddress?.emailAddress}</p>
                   </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <Link href="/dashboard/settings" className="w-full">
-                  <DropdownMenuItem className="cursor-pointer">
-                    <SettingsIcon className="mr-2 h-4 w-4" />
-                    <span>Settings</span>
-                  </DropdownMenuItem>
+                )}
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="right" className="w-56">
+              <DropdownMenuLabel>
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-sm font-semibold">{user?.fullName}</p>
+                  <p className="text-xs text-muted-foreground">{user?.primaryEmailAddress?.emailAddress}</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/settings" className="cursor-pointer flex items-center gap-2 w-full">
+                  <SettingsIcon className="h-4 w-4" /> Settings
                 </Link>
-                <DropdownMenuItem onClick={() => signOut()} className="cursor-pointer text-red-600 focus:text-red-600">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => signOut()} className="cursor-pointer text-red-600 focus:text-red-600">
+                <LogOut className="mr-2 h-4 w-4" /> Log out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </motion.aside>
+
+      {/* ── Main content area ── */}
+      <motion.div
+        animate={{ marginLeft: sidebarW + 24 }}
+        transition={{ type: "spring", stiffness: 320, damping: 32 }}
+        style={{ minHeight: "100vh", paddingRight: 24, paddingTop: 16, paddingBottom: 24 }}
+      >
+        {/* Top bar */}
+        <div
+          className="flex items-center justify-between mb-5"
+          style={{
+            background: "rgba(255,255,255,0.85)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid rgba(0,0,0,0.06)",
+            borderRadius: 14,
+            padding: "8px 14px",
+            boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
+          }}
+        >
+          {/* Search */}
+          <div className="flex items-center gap-2 text-sm text-gray-400 cursor-text">
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:block text-[13px]">Search Brisk…</span>
+            <span className="hidden sm:flex ml-4 items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md font-medium"
+              style={{ background: "#F0F0F0", color: "#999" }}>⌘K</span>
           </div>
-        </header>
-        <main className="flex-1 p-4 md:p-8 overflow-x-hidden">
-          <div className="max-w-[1200px] mx-auto w-full">
-            {children}
+          <div className="flex items-center gap-2">
+            <Link href="/dashboard/notifications"
+              className="relative p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors">
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#111]" />
+            </Link>
+            <Avatar className="h-8 w-8 border border-gray-100">
+              <AvatarImage src={user?.imageUrl} />
+              <AvatarFallback className="text-xs font-bold bg-[#111] text-white">{initials}</AvatarFallback>
+            </Avatar>
           </div>
-        </main>
-      </div>
+        </div>
+
+        {/* Page content */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          {children}
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

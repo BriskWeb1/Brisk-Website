@@ -1,44 +1,41 @@
-import { cn } from "@/lib/utils";
+import React from "react";
 
-const variants: Record<string, string> = {
-  active: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  done: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  success: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  
-  scheduled: "bg-blue-50 text-blue-700 border-blue-200",
-  in_progress: "bg-blue-50 text-blue-700 border-blue-200",
-  processing: "bg-blue-50 text-blue-700 border-blue-200",
-  
-  sent: "bg-amber-50 text-amber-700 border-amber-200",
-  review: "bg-amber-50 text-amber-700 border-amber-200",
-  pending: "bg-amber-50 text-amber-700 border-amber-200",
-  
-  todo: "bg-gray-100 text-gray-600 border-gray-200",
-  draft: "bg-gray-100 text-gray-600 border-gray-200",
-  archived: "bg-gray-100 text-gray-600 border-gray-200",
-  
-  overdue: "bg-red-50 text-red-700 border-red-200",
-  cancelled: "bg-red-50 text-red-700 border-red-200",
-  urgent: "bg-red-50 text-red-700 border-red-200",
-  
-  high: "bg-orange-50 text-orange-700 border-orange-200",
-  medium: "bg-amber-50 text-amber-700 border-amber-200",
-  low: "bg-gray-100 text-gray-600 border-gray-200",
-  
-  income: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  expense: "bg-red-50 text-red-700 border-red-200",
-  
-  on_leave: "bg-amber-50 text-amber-700 border-amber-200",
-  inactive: "bg-gray-100 text-gray-600 border-gray-200",
+const STATUS_MAP: Record<string, { label: string; color: string; bg: string }> = {
+  // Project statuses
+  active:      { label: "Active",      color: "#16A34A", bg: "#F0FDF4" },
+  completed:   { label: "Completed",   color: "#2563EB", bg: "#EFF6FF" },
+  archived:    { label: "Archived",    color: "#6B7280", bg: "#F3F4F6" },
+  on_hold:     { label: "On Hold",     color: "#D97706", bg: "#FFFBEB" },
+  // Task statuses
+  todo:        { label: "Todo",        color: "#6B7280", bg: "#F3F4F6" },
+  in_progress: { label: "In Progress", color: "#2563EB", bg: "#EFF6FF" },
+  review:      { label: "Review",      color: "#D97706", bg: "#FFFBEB" },
+  done:        { label: "Done",        color: "#16A34A", bg: "#F0FDF4" },
+  // Priority
+  low:         { label: "Low",         color: "#16A34A", bg: "#F0FDF4" },
+  medium:      { label: "Medium",      color: "#D97706", bg: "#FFFBEB" },
+  high:        { label: "High",        color: "#DC2626", bg: "#FEF2F2" },
+  urgent:      { label: "Urgent",      color: "#DC2626", bg: "#FEF2F2" },
+  // Invoice
+  paid:        { label: "Paid",        color: "#16A34A", bg: "#F0FDF4" },
+  pending:     { label: "Pending",     color: "#D97706", bg: "#FFFBEB" },
+  overdue:     { label: "Overdue",     color: "#DC2626", bg: "#FEF2F2" },
+  draft:       { label: "Draft",       color: "#6B7280", bg: "#F3F4F6" },
+  // Employee
+  full_time:   { label: "Full Time",   color: "#2563EB", bg: "#EFF6FF" },
+  part_time:   { label: "Part Time",   color: "#D97706", bg: "#FFFBEB" },
+  contractor:  { label: "Contractor",  color: "#16A34A", bg: "#F0FDF4" },
 };
 
-export function StatusBadge({ value, label }: { value: string; label?: string }) {
-  const cls = variants[value.toLowerCase()] ?? "bg-gray-100 text-gray-600 border-gray-200";
+export function StatusBadge({ value }: { value?: string }) {
+  const key = (value ?? "").toLowerCase().replace(/[^a-z_]/g, "_");
+  const cfg = STATUS_MAP[key] ?? { label: value ?? "Unknown", color: "#6B7280", bg: "#F3F4F6" };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}`}>
-      {label ?? value.replace(/_/g, " ")}
+    <span
+      className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap"
+      style={{ color: cfg.color, background: cfg.bg }}
+    >
+      {cfg.label}
     </span>
   );
 }

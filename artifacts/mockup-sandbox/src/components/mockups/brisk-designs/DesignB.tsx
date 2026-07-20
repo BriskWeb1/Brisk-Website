@@ -1,210 +1,211 @@
-// Design B — "Dark Premium"
-// Layout: Full dark, 260px sidebar with workspace switcher, top bar with avatar & search,
-//         glassmorphism stat cards, gradient chart bar, rich info density.
-// Aesthetic: Linear / Vercel meets Stripe Dashboard. Sophisticated, high-information dark.
+// Design H — "Split Screen"
+// Bold 40/60 split: left panel = dark charcoal with big stats and activity.
+//                   right panel = pure white with detailed project table and tasks.
+// No traditional sidebar. Very editorial, high-contrast, financial terminal energy.
+// Accent: amber gold.
 
 export function DesignB() {
   return (
-    <div style={{ display:"flex", height:"100vh", fontFamily:"'Inter',sans-serif", background:"#0C0C0E", overflow:"hidden" }}>
+    <div style={{ display:"flex", height:"100vh", fontFamily:"'Inter',sans-serif", overflow:"hidden" }}>
 
-      {/* Sidebar */}
-      <aside style={{ width:240, background:"#111115", borderRight:"1px solid #1C1C22", display:"flex", flexDirection:"column", flexShrink:0 }}>
+      {/* LEFT PANEL — dark, 38% */}
+      <div style={{ width:"38%", background:"#141414", display:"flex", flexDirection:"column", flexShrink:0, overflow:"auto" }}>
 
-        {/* Workspace switcher */}
-        <div style={{ padding:"16px 14px", borderBottom:"1px solid #1C1C22" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 10px", borderRadius:8, background:"#1C1C22", cursor:"pointer" }}>
-            <div style={{ width:24, height:24, borderRadius:6, background:"linear-gradient(135deg,#6366F1,#8B5CF6)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-              <span style={{ color:"#fff", fontSize:10, fontWeight:800 }}>B</span>
+        {/* Brand + user */}
+        <div style={{ padding:"20px 24px", borderBottom:"1px solid #222", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+            <div style={{ width:28, height:28, borderRadius:8, background:"#F59E0B", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <span style={{ color:"#111", fontWeight:900, fontSize:13 }}>B</span>
             </div>
-            <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ color:"#E4E4E7", fontSize:12, fontWeight:600, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>Alex's Workspace</div>
-              <div style={{ color:"#52525B", fontSize:10 }}>Pro plan</div>
+            <span style={{ color:"#F5F5F5", fontSize:15, fontWeight:700, letterSpacing:"-0.3px" }}>Brisk</span>
+          </div>
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <div style={{ position:"relative" }}>
+              <div style={{ width:30, height:30, borderRadius:8, background:"#1E1E1E", border:"1px solid #2A2A2A", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
+                <span style={{ fontSize:13 }}>🔔</span>
+              </div>
+              <div style={{ position:"absolute", top:-2, right:-2, width:7, height:7, background:"#F59E0B", borderRadius:"50%", border:"1.5px solid #141414" }} />
             </div>
-            <span style={{ color:"#52525B", fontSize:12 }}>⌄</span>
+            <div style={{ width:30, height:30, borderRadius:"50%", background:"#F59E0B", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
+              <span style={{ color:"#111", fontSize:11, fontWeight:800 }}>A</span>
+            </div>
           </div>
         </div>
 
-        {/* Search */}
-        <div style={{ padding:"10px 14px" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:7, background:"#1C1C22", borderRadius:7, padding:"7px 10px" }}>
-            <span style={{ color:"#52525B", fontSize:12 }}>⌕</span>
-            <span style={{ color:"#3F3F46", fontSize:12 }}>Quick search...</span>
-            <span style={{ marginLeft:"auto", color:"#3F3F46", fontSize:9, border:"1px solid #2A2A35", borderRadius:4, padding:"1px 5px" }}>⌘K</span>
-          </div>
+        {/* Greeting */}
+        <div style={{ padding:"24px 24px 20px" }}>
+          <div style={{ color:"#555", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:6 }}>Monday, July 20</div>
+          <h1 style={{ color:"#F5F5F5", fontSize:22, fontWeight:800, letterSpacing:"-0.6px", margin:"0 0 4px" }}>Good morning,</h1>
+          <h1 style={{ color:"#F59E0B", fontSize:22, fontWeight:800, letterSpacing:"-0.6px", margin:0 }}>Alex. 👋</h1>
         </div>
 
-        {/* Nav */}
-        <nav style={{ flex:1, padding:"4px 10px", overflow:"auto" }}>
+        {/* Big KPIs */}
+        <div style={{ padding:"0 24px 24px", display:"flex", flexDirection:"column", gap:1 }}>
           {[
-            { group:"Main", items:[
-              { icon:"⊞", label:"Home",      active:true, badge:null },
-              { icon:"◫", label:"Projects",  active:false, badge:"12" },
-              { icon:"✓", label:"Tasks",     active:false, badge:"47" },
-              { icon:"◷", label:"Calendar",  active:false, badge:null },
-              { icon:"⬡", label:"Meetings",  active:false, badge:"3" },
-            ]},
-            { group:"Finance", items:[
-              { icon:"◈", label:"Finance",   active:false, badge:null },
-              { icon:"▤", label:"Invoices",  active:false, badge:null },
-            ]},
-            { group:"People", items:[
-              { icon:"⚇", label:"Team",      active:false, badge:null },
-              { icon:"◎", label:"Clients",   active:false, badge:null },
-              { icon:"✎", label:"Notes",     active:false, badge:null },
-            ]},
-          ].map(({ group, items }) => (
-            <div key={group} style={{ marginBottom:16 }}>
-              <div style={{ fontSize:10, fontWeight:600, color:"#3F3F46", textTransform:"uppercase", letterSpacing:"0.07em", padding:"0 8px 6px" }}>{group}</div>
-              {items.map(({ icon, label, active, badge }) => (
-                <div key={label} style={{
-                  display:"flex", alignItems:"center", gap:9, padding:"7px 10px", borderRadius:7, marginBottom:1, cursor:"pointer",
-                  background: active ? "linear-gradient(90deg,#6366F115,#6366F108)" : "transparent",
-                  borderLeft: active ? "2px solid #6366F1" : "2px solid transparent",
-                }}>
-                  <span style={{ fontSize:13, color: active?"#A5B4FC":"#52525B" }}>{icon}</span>
-                  <span style={{ flex:1, fontSize:13, fontWeight: active?600:400, color: active?"#E4E4E7":"#71717A" }}>{label}</span>
-                  {badge && <span style={{ fontSize:10, color:"#52525B", background:"#1C1C22", padding:"1px 7px", borderRadius:10, fontWeight:600 }}>{badge}</span>}
-                </div>
-              ))}
+            { label:"Revenue this month", val:"$24,830", sub:"↑ 18% vs last month",    accent:"#F59E0B" },
+            { label:"Active projects",    val:"12",      sub:"2 new this week",         accent:"#10B981" },
+            { label:"Open tasks",         val:"47",      sub:"8 due today · 3 overdue", accent:"#6366F1" },
+          ].map(({ label, val, sub, accent }, i) => (
+            <div key={label} style={{ background:"#1A1A1A", border:"1px solid #242424", borderRadius: i===0?"12px 12px 4px 4px" : i===2?"4px 4px 12px 12px":"4px", padding:"18px 20px", marginBottom:2 }}>
+              <div style={{ color:"#555", fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:8 }}>{label}</div>
+              <div style={{ color:accent, fontSize:28, fontWeight:800, letterSpacing:"-0.8px", marginBottom:4 }}>{val}</div>
+              <div style={{ color:"#444", fontSize:11 }}>{sub}</div>
             </div>
           ))}
-        </nav>
+        </div>
 
-        {/* Bottom user */}
-        <div style={{ padding:"12px", borderTop:"1px solid #1C1C22" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:9, padding:"10px", borderRadius:8, background:"#1C1C22", cursor:"pointer" }}>
-            <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg,#6366F1,#8B5CF6)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-              <span style={{ color:"#fff", fontSize:11, fontWeight:700 }}>A</span>
+        {/* Mini chart */}
+        <div style={{ padding:"0 24px 24px" }}>
+          <div style={{ background:"#1A1A1A", border:"1px solid #242424", borderRadius:12, padding:"16px 18px" }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12 }}>
+              <span style={{ color:"#555", fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.07em" }}>Monthly trend</span>
+              <span style={{ color:"#F59E0B", fontSize:11, fontWeight:600 }}>↑ 18%</span>
             </div>
-            <div style={{ flex:1 }}>
-              <div style={{ color:"#D4D4D8", fontSize:12, fontWeight:600 }}>Alex Chen</div>
-              <div style={{ color:"#52525B", fontSize:10 }}>alex@brisk.app</div>
+            <div style={{ display:"flex", gap:4, alignItems:"flex-end", height:52 }}>
+              {[38,52,32,66,48,70,52,82,60,76,68,100].map((h,i) => (
+                <div key={i} style={{ flex:1, borderRadius:"3px 3px 0 0", height:`${h}%`,
+                  background: i===11 ? "#F59E0B" : i >= 9 ? "#2A2A2A" : "#222",
+                  boxShadow: i===11 ? "0 0 10px rgba(245,158,11,0.4)" : "none" }} />
+              ))}
             </div>
-            <span style={{ color:"#3F3F46", fontSize:14 }}>⋯</span>
+            <div style={{ display:"flex", justifyContent:"space-between", marginTop:8 }}>
+              <span style={{ color:"#333", fontSize:9 }}>Aug</span>
+              <span style={{ color:"#555", fontSize:9 }}>Jul 2026</span>
+            </div>
           </div>
         </div>
-      </aside>
 
-      {/* Main */}
-      <main style={{ flex:1, overflow:"auto", display:"flex", flexDirection:"column" }}>
+        {/* Activity feed */}
+        <div style={{ padding:"0 24px", flex:1 }}>
+          <div style={{ color:"#555", fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:12 }}>Activity</div>
+          {[
+            { who:"Sarah K.", act:"completed",  what:"Homepage wireframe",  ago:"2m",  c:"#10B981" },
+            { who:"You",      act:"created",    what:"Invoice #INV-0024",   ago:"1h",  c:"#F59E0B" },
+            { who:"Marcus",   act:"commented",  what:"Mobile App v2",       ago:"3h",  c:"#6366F1" },
+            { who:"System",   act:"updated",    what:"Finance summary",      ago:"5h",  c:"#555"    },
+          ].map(({ who, act, what, ago, c }) => (
+            <div key={ago} style={{ display:"flex", gap:10, marginBottom:12 }}>
+              <div style={{ width:26, height:26, borderRadius:"50%", background:c+"20", border:`1px solid ${c}40`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <span style={{ fontSize:9, fontWeight:700, color:c }}>{who[0]}</span>
+              </div>
+              <div>
+                <div style={{ fontSize:12 }}>
+                  <span style={{ color:"#AAA", fontWeight:600 }}>{who} </span>
+                  <span style={{ color:"#555" }}>{act} </span>
+                  <span style={{ color:"#888" }}>{what}</span>
+                </div>
+                <div style={{ color:"#333", fontSize:10, marginTop:2 }}>{ago} ago</div>
+              </div>
+            </div>
+          ))}
+        </div>
 
-        {/* Header */}
-        <div style={{ height:58, background:"#0C0C0E", borderBottom:"1px solid #1C1C22", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 32px", flexShrink:0, position:"sticky", top:0, zIndex:10 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-            <span style={{ color:"#3F3F46", fontSize:13 }}>Home</span>
-          </div>
+        {/* Nav strip at bottom */}
+        <div style={{ padding:"16px 24px", borderTop:"1px solid #222", display:"flex", gap:6 }}>
+          {["Home","Projects","Tasks","Finance","Team","Settings"].map((item, i) => (
+            <div key={item} style={{ flex:1, textAlign:"center", padding:"7px 4px", borderRadius:7, cursor:"pointer",
+              background: i===0?"#1E1E1E":"transparent", fontSize:10, fontWeight: i===0?700:400,
+              color: i===0?"#F59E0B":"#444" }}>{item}</div>
+          ))}
+        </div>
+      </div>
+
+      {/* RIGHT PANEL — white, 62% */}
+      <div style={{ flex:1, background:"#fff", overflow:"auto", display:"flex", flexDirection:"column" }}>
+
+        {/* Right header */}
+        <div style={{ padding:"18px 28px", borderBottom:"1px solid #F5F5F5", display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, background:"#fff", zIndex:10 }}>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-            <button style={{ background:"linear-gradient(135deg,#6366F1,#8B5CF6)", color:"#fff", border:"none", borderRadius:7, padding:"7px 16px", fontSize:13, fontWeight:600, cursor:"pointer" }}>
-              + Create
-            </button>
-            <div style={{ width:32, height:32, borderRadius:8, background:"#1C1C22", border:"1px solid #2A2A35", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", position:"relative" }}>
-              <span style={{ fontSize:14 }}>🔔</span>
-              <div style={{ position:"absolute", top:-2, right:-2, width:8, height:8, background:"#6366F1", borderRadius:"50%", border:"2px solid #0C0C0E" }} />
-            </div>
+            <span style={{ fontSize:16, fontWeight:800, color:"#111", letterSpacing:"-0.4px" }}>Projects</span>
+            <span style={{ background:"#FEF9EC", color:"#F59E0B", fontSize:11, fontWeight:700, padding:"2px 9px", borderRadius:10, border:"1px solid #FDE68A" }}>12 active</span>
+          </div>
+          <div style={{ display:"flex", gap:8 }}>
+            <button style={{ background:"#F5F5F5", border:"1px solid #E8E8E8", borderRadius:7, padding:"7px 14px", fontSize:12, color:"#555", cursor:"pointer" }}>Filter ⌄</button>
+            <button style={{ background:"#111", border:"none", borderRadius:7, padding:"7px 16px", fontSize:12, fontWeight:700, color:"#fff", cursor:"pointer" }}>+ New project</button>
           </div>
         </div>
 
-        <div style={{ padding:"28px 32px", flex:1 }}>
+        {/* Projects table */}
+        <div style={{ padding:"0 28px" }}>
+          <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+            <thead>
+              <tr>
+                {["Project","Priority","Status","Progress","Due","Team"].map(h => (
+                  <td key={h} style={{ padding:"10px 0 8px", fontSize:10, color:"#CCC", fontWeight:700, textTransform:"uppercase", letterSpacing:"0.06em", borderBottom:"1px solid #F0F0F0" }}>{h}</td>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                { n:"Website Redesign",  pri:"High",   s:"On track",   p:72, due:"Jul 28", team:["A","S"] },
+                { n:"Mobile App v2",     pri:"High",   s:"In progress",p:45, due:"Aug 15", team:["M"] },
+                { n:"API Integration",   pri:"Medium", s:"Review",     p:88, due:"Jul 25", team:["A","M"] },
+                { n:"Q3 Marketing",      pri:"Low",    s:"At risk",    p:30, due:"Sep 1",  team:["S","J"] },
+                { n:"Client Portal",     pri:"Medium", s:"On track",  p:60, due:"Oct 1",  team:["A"] },
+                { n:"Brand Refresh",     pri:"Low",    s:"Todo",       p:10, due:"Nov 1",  team:["S"] },
+              ].map(({ n, pri, s, p, due, team }) => {
+                const sc = s==="On track"?"#10B981":s==="In progress"?"#6366F1":s==="Review"?"#F59E0B":s==="At risk"?"#EF4444":"#AAA";
+                const pc = pri==="High"?"#EF4444":pri==="Medium"?"#F59E0B":"#10B981";
+                return (
+                  <tr key={n} style={{ borderBottom:"1px solid #FAFAFA", cursor:"pointer" }}>
+                    <td style={{ padding:"13px 12px 13px 0", color:"#111", fontWeight:600 }}>{n}</td>
+                    <td style={{ padding:"13px 12px" }}>
+                      <span style={{ fontSize:11, fontWeight:700, color:pc }}>{pri}</span>
+                    </td>
+                    <td style={{ padding:"13px 12px" }}>
+                      <span style={{ fontSize:11, fontWeight:600, color:sc, background:sc+"15", padding:"3px 9px", borderRadius:20 }}>{s}</span>
+                    </td>
+                    <td style={{ padding:"13px 12px", width:100 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                        <div style={{ flex:1, height:4, background:"#F0F0F0", borderRadius:2 }}>
+                          <div style={{ width:`${p}%`, height:"100%", background:sc, borderRadius:2 }} />
+                        </div>
+                        <span style={{ fontSize:10, color:"#CCC", minWidth:24 }}>{p}%</span>
+                      </div>
+                    </td>
+                    <td style={{ padding:"13px 12px", color:"#AAA", fontSize:12 }}>{due}</td>
+                    <td style={{ padding:"13px 0" }}>
+                      <div style={{ display:"flex" }}>
+                        {team.map((t, i) => (
+                          <div key={i} style={{ width:22, height:22, borderRadius:"50%", background:["#F59E0B","#6366F1","#10B981","#EF4444"][i], display:"flex", alignItems:"center", justifyContent:"center", border:"2px solid #fff", marginLeft: i>0?-7:0 }}>
+                            <span style={{ color:"#fff", fontSize:8, fontWeight:700 }}>{t}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
-          {/* Greeting */}
-          <div style={{ marginBottom:24 }}>
-            <h1 style={{ color:"#FAFAFA", fontSize:22, fontWeight:700, letterSpacing:"-0.5px", margin:"0 0 4px" }}>Dashboard</h1>
-            <p style={{ color:"#52525B", fontSize:13, margin:0 }}>Monday, July 20 · Here's what's happening today.</p>
+        {/* Tasks section */}
+        <div style={{ padding:"20px 28px 0", flex:1 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
+            <span style={{ fontSize:14, fontWeight:700, color:"#111" }}>Today's tasks</span>
+            <button style={{ background:"#F5F5F5", border:"1px solid #E8E8E8", borderRadius:7, padding:"5px 12px", fontSize:12, color:"#555", cursor:"pointer" }}>+ Add task</button>
           </div>
-
-          {/* Stat cards — glassmorphism panels */}
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14, marginBottom:24 }}>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
             {[
-              { label:"Active Projects",  val:"12",    delta:"↑ 2 this week",     accent:"#6366F1" },
-              { label:"Open Tasks",       val:"47",    delta:"8 due today",       accent:"#06B6D4" },
-              { label:"Net Revenue",      val:"$24.8k",delta:"↑ 18% vs last mo", accent:"#10B981" },
-              { label:"Team",             val:"6",     delta:"2 active now",      accent:"#F59E0B" },
-            ].map(({ label, val, delta, accent }) => (
-              <div key={label} style={{ background:"#111115", border:"1px solid #1C1C22", borderRadius:12, padding:"20px", position:"relative", overflow:"hidden" }}>
-                <div style={{ position:"absolute", top:0, right:0, width:80, height:80, background:accent+"08", borderRadius:"0 0 0 80px", pointerEvents:"none" }} />
-                <div style={{ color:"#71717A", fontSize:11, fontWeight:500, marginBottom:14, textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</div>
-                <div style={{ color:"#FAFAFA", fontSize:28, fontWeight:700, letterSpacing:"-0.8px", marginBottom:6 }}>{val}</div>
-                <div style={{ fontSize:11, color:accent, fontWeight:500 }}>{delta}</div>
+              { t:"Review design specifications",  done:true,  tag:"Design" },
+              { t:"Write API documentation",        done:false, tag:"Dev"    },
+              { t:"Team standup call",              done:false, tag:"Team"   },
+              { t:"Prepare client presentation",    done:false, tag:"Client" },
+              { t:"Invoice — Acme Corp",            done:false, tag:"Finance"},
+              { t:"Code review — PR #142",          done:false, tag:"Dev"    },
+            ].map(({ t, done, tag }) => (
+              <div key={t} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px", background: done?"#FAFAFA":"#fff", border:"1px solid #F0F0F0", borderRadius:9, cursor:"pointer" }}>
+                <div style={{ width:16, height:16, borderRadius:4, border: done?"none":"1.5px solid #DDD", background: done?"#111":"#fff", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  {done && <span style={{ color:"#fff", fontSize:8 }}>✓</span>}
+                </div>
+                <span style={{ flex:1, fontSize:12, color: done?"#CCC":"#333", textDecoration: done?"line-through":"none" }}>{t}</span>
+                <span style={{ fontSize:10, color:"#AAA", background:"#F5F5F5", padding:"2px 7px", borderRadius:6 }}>{tag}</span>
               </div>
             ))}
           </div>
-
-          {/* Content */}
-          <div style={{ display:"grid", gridTemplateColumns:"1.3fr 1fr", gap:18 }}>
-
-            {/* Projects */}
-            <div style={{ background:"#111115", border:"1px solid #1C1C22", borderRadius:12, overflow:"hidden" }}>
-              <div style={{ padding:"16px 20px", borderBottom:"1px solid #1C1C22", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                <span style={{ color:"#E4E4E7", fontSize:13, fontWeight:600 }}>Projects</span>
-                <span style={{ color:"#6366F1", fontSize:12, cursor:"pointer" }}>View all →</span>
-              </div>
-
-              {/* Column headers */}
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 90px 60px", gap:12, padding:"10px 20px 6px", borderBottom:"1px solid #18181B" }}>
-                {["Name","Status","Done"].map(h => (
-                  <span key={h} style={{ fontSize:10, color:"#52525B", fontWeight:600, textTransform:"uppercase", letterSpacing:"0.06em" }}>{h}</span>
-                ))}
-              </div>
-
-              {[
-                { name:"Website Redesign", status:"On track",  pct:72, col:"#10B981" },
-                { name:"Mobile App v2",   status:"In progress",pct:45, col:"#6366F1" },
-                { name:"API Integration", status:"Review",     pct:88, col:"#F59E0B" },
-                { name:"Q3 Marketing",    status:"At risk",    pct:30, col:"#EF4444" },
-              ].map(({ name, status, pct, col }) => (
-                <div key={name} style={{ display:"grid", gridTemplateColumns:"1fr 90px 60px", gap:12, padding:"13px 20px", alignItems:"center", borderBottom:"1px solid #18181B" }}>
-                  <span style={{ color:"#A1A1AA", fontSize:13 }}>{name}</span>
-                  <span style={{ fontSize:11, fontWeight:600, color:col }}>{status}</span>
-                  <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                    <div style={{ flex:1, height:3, background:"#27272A", borderRadius:2 }}>
-                      <div style={{ width:`${pct}%`, height:"100%", background:col, borderRadius:2 }} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Right col */}
-            <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
-              {/* Tasks */}
-              <div style={{ background:"#111115", border:"1px solid #1C1C22", borderRadius:12, overflow:"hidden" }}>
-                <div style={{ padding:"14px 18px", borderBottom:"1px solid #1C1C22", display:"flex", justifyContent:"space-between" }}>
-                  <span style={{ color:"#E4E4E7", fontSize:13, fontWeight:600 }}>Tasks today</span>
-                  <span style={{ background:"#6366F115", color:"#818CF8", fontSize:10, fontWeight:700, padding:"2px 8px", borderRadius:10, border:"1px solid #6366F130" }}>8 open</span>
-                </div>
-                {[
-                  { title:"Review design specs",  done:true  },
-                  { title:"Write API docs",        done:false },
-                  { title:"Team standup",          done:false },
-                  { title:"Client call prep",      done:false },
-                ].map(({ title, done }) => (
-                  <div key={title} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 18px", borderBottom:"1px solid #18181B" }}>
-                    <div style={{ width:15, height:15, borderRadius:4, border: done?"none":"1.5px solid #3F3F46", background: done?"#6366F1":"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                      {done && <span style={{ color:"#fff", fontSize:8 }}>✓</span>}
-                    </div>
-                    <span style={{ fontSize:12, color: done?"#52525B":"#A1A1AA", textDecoration: done?"line-through":"none" }}>{title}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Revenue chart */}
-              <div style={{ background:"#111115", border:"1px solid #1C1C22", borderRadius:12, padding:"18px 20px", flex:1 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-                  <span style={{ color:"#71717A", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.06em" }}>Revenue</span>
-                  <span style={{ color:"#10B981", fontSize:11, fontWeight:600 }}>↑ 18%</span>
-                </div>
-                <div style={{ color:"#FAFAFA", fontSize:22, fontWeight:700, letterSpacing:"-0.5px", marginBottom:14 }}>$24,830</div>
-                <div style={{ display:"flex", gap:3, alignItems:"flex-end", height:50 }}>
-                  {[40,55,35,68,50,72,55,84,62,78,70,100].map((h,i) => (
-                    <div key={i} style={{ flex:1, borderRadius:"3px 3px 0 0", height:`${h}%`,
-                      background: i===11 ? "linear-gradient(to top,#6366F1,#8B5CF6)" : "#1C1C22" }} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

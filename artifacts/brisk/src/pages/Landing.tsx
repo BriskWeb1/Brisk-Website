@@ -8,20 +8,22 @@ export default function Landing() {
   return (
     <PublicLayout>
       {/* Hero Section */}
-      <section className="pt-24 pb-32 px-4 text-center max-w-4xl mx-auto">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-tight">
-          The Workspace for <br/><span className="text-muted-foreground">Ambitious Teams</span>
-        </h1>
-        <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-          Brisk unifies your projects, finances, team, and clients into one incredibly fast, beautifully designed platform.
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="/sign-up" className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90">
-            Start for free <ArrowRight className="ml-2 w-4 h-4" />
-          </Link>
-          <Link href="/pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-background px-8 text-sm font-medium shadow-sm transition-colors hover:bg-secondary">
-            View pricing
-          </Link>
+      <section className="bg-foreground text-background">
+        <div className="pt-32 pb-36 px-4 text-center max-w-4xl mx-auto">
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-[1.05]">
+            The Workspace for<br/><span className="text-background/60">Ambitious Teams</span>
+          </h1>
+          <p className="text-lg md:text-xl text-background/60 mb-10 max-w-2xl mx-auto">
+            Brisk unifies your projects, finances, team, and clients into one incredibly fast, beautifully designed platform.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/sign-up" className="inline-flex h-12 items-center justify-center rounded-full bg-background text-foreground px-8 text-sm font-semibold shadow transition-colors hover:bg-background/90">
+              Start for free <ArrowRight className="ml-2 w-4 h-4" />
+            </Link>
+            <Link href="/pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-background/20 text-background px-8 text-sm font-medium transition-colors hover:bg-background/10">
+              View pricing
+            </Link>
+          </div>
         </div>
       </section>
 

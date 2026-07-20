@@ -174,6 +174,8 @@ function ClerkProviderWithRoutes() {
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
+      afterSignInUrl={`${basePath}/dashboard`}
+      afterSignUpUrl={`${basePath}/dashboard`}
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
@@ -191,7 +193,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/privacy" component={Privacy} />
             <Route path="/terms" component={Terms} />
             
-            <Route path="/dashboard/*" component={DashboardRoutes} />
+            <Route path="/dashboard/*?" component={DashboardRoutes} />
             
             <Route component={NotFound} />
           </Switch>

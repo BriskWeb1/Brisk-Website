@@ -1,0 +1,2 @@
+- [Brisk architecture](brisk-arch.md) — full SaaS workspace; stack, auth, schema, and OpenAPI codegen decisions
+- [Drizzle date column quirks](drizzle-date-quirks.md) — date/numeric columns need string conversion; toDateStr helper pattern

@@ -1,0 +1,938 @@
+Brisk — The Modern All-in-One Organization Platform
+
+Build a complete production-ready SaaS web application called Brisk.
+
+The purpose of Brisk is to become the all-in-one workspace that helps:
+
+Individuals
+Freelancers
+Solo businesses
+Small businesses
+Large companies
+
+organize every aspect of their work from one beautiful dashboard.
+
+The application must feel premium, fast, clean, minimal, honest, and trustworthy.
+
+Never clutter the UI.
+
+Think:
+Apple + Notion + Linear + Stripe + Arc Browser.
+
+The entire website should use the branding style of the provided logo.
+
+Brand
+
+Website Name
+
+Brisk
+
+Meaning
+
+Fast.
+Organized.
+Reliable.
+Professional.
+
+Logo
+
+Use the uploaded Brisk logo.
+
+Do not redesign it.
+
+Color Palette
+
+Primary Background
+
+#FFFFFF
+
+Primary Text
+
+#111111
+
+Secondary Text
+
+#666666
+
+Borders
+
+#EAEAEA
+
+Cards
+
+#FAFAFA
+
+Accent
+
+#111111
+
+Hover
+
+#222222
+
+Success
+
+#16A34A
+
+Warning
+
+#F59E0B
+
+Danger
+
+#DC2626
+
+No bright colors.
+
+No gradients everywhere.
+
+Keep everything elegant.
+
+Typography
+
+Use
+
+Inter
+
+Weights
+
+400
+
+500
+
+600
+
+700
+
+Very generous spacing.
+
+Rounded corners (12-16px)
+
+Smooth shadows
+
+Minimal animations
+
+Professional micro interactions
+
+Website Pages
+
+Create the following pages.
+
+Landing Page
+
+Pricing
+
+FAQ
+
+Contact
+
+Sign In
+
+Sign Up
+
+Forgot Password
+
+Dashboard
+
+Settings
+
+Billing
+
+Stripe Checkout
+
+404
+
+Privacy Policy
+
+Terms of Service
+
+Landing Page
+
+Hero Section
+
+Large headline
+
+Example:
+
+Organize Everything.
+Run Anything.
+
+Subtitle:
+
+Brisk helps individuals, freelancers, startups, and companies organize projects, finances, meetings, calendars, employees, documents, and daily work in one secure workspace.
+
+Buttons
+
+Get Started
+
+View Pricing
+
+Hero dashboard preview
+
+Minimal floating cards
+
+Beautiful dashboard mockup
+
+Second Section
+
+Why Brisk
+
+Cards
+
+Projects
+
+Financial Tracking
+
+Calendar
+
+Meeting Planner
+
+Employee Management
+
+Task Assignments
+
+Notes
+
+Documents
+
+Analytics
+
+Cloud Sync
+
+Feature Section
+
+Each feature has an icon
+
+Small description
+
+Modern card
+
+Features include:
+
+Task Manager
+
+Projects
+
+Subtasks
+
+Priorities
+
+Kanban
+
+Calendar
+
+Timeline
+
+Recurring Tasks
+
+Meetings
+
+Meeting Notes
+
+Meeting Agendas
+
+Reminders
+
+File Attachments
+
+Employee Management
+
+Departments
+
+Roles
+
+Assigned Tasks
+
+Attendance
+
+Team Permissions
+
+Finance
+
+Income
+
+Expenses
+
+Invoices
+
+Budgets
+
+Profit Tracking
+
+Subscriptions
+
+Reports
+
+Clients
+
+Client Database
+
+Companies
+
+Workspaces
+
+Unlimited Projects
+
+Notifications
+
+Activity History
+
+Document Storage
+
+Notes
+
+Bookmarks
+
+Quick Search
+
+Global Search
+
+Dark Mode
+
+Light Mode
+
+Calendar Sync
+
+Google Calendar
+
+Outlook Calendar
+
+Apple Calendar
+
+Email Notifications
+
+Push Notifications
+
+File Uploads
+
+Profile Management
+
+Workspace Settings
+
+Role Management
+
+Audit Logs
+
+Custom Labels
+
+Tags
+
+Time Tracking
+
+Deadlines
+
+Goals
+
+Weekly Planning
+
+Monthly Planning
+
+Dashboard Analytics
+
+Recent Activity
+
+Favorite Projects
+
+Pinned Tasks
+
+Archive
+
+Trash
+
+Restore Deleted Items
+
+Secure Authentication
+
+Cloud Backup
+
+Automatic Sync
+
+Autosave
+
+Cloud Sync
+
+Every account stores all information securely.
+
+When users sign into another device, everything automatically syncs.
+
+Nothing is stored locally as the primary storage.
+
+Everything is connected to the user's account.
+
+Autosave every change.
+
+Pricing Section
+
+Three subscription plans.
+
+Monthly and Yearly billing toggle.
+
+Show yearly savings.
+
+PLAN 1
+
+Starter
+
+Perfect for personal productivity.
+
+Monthly
+
+$9/month
+
+Yearly
+
+$90/year
+
+Save $18
+
+Features
+
+1 Workspace
+
+Up to 3 Projects
+
+Calendar
+
+Tasks
+
+Notes
+
+Meetings
+
+Financial Tracking
+
+2 GB Storage
+
+Basic Analytics
+
+Email Support
+
+Cloud Sync
+
+Mobile Friendly
+
+Secure Login
+
+PLAN 2
+
+Professional
+
+Most Popular
+
+Monthly
+
+$24/month
+
+Yearly
+
+$240/year
+
+Save $48
+
+Features
+
+Everything in Starter
+
+Unlimited Projects
+
+Unlimited Tasks
+
+Unlimited Meetings
+
+Unlimited Calendars
+
+Employee Management
+
+Clients
+
+Invoices
+
+Budgets
+
+Advanced Analytics
+
+50 GB Storage
+
+Priority Support
+
+Google Calendar Sync
+
+File Sharing
+
+Time Tracking
+
+Custom Tags
+
+Automations
+
+Roles & Permissions
+
+Workspace Branding
+
+Recurring Tasks
+
+Activity History
+
+PLAN 3
+
+Enterprise
+
+Monthly
+
+$79/month
+
+Yearly
+
+$790/year
+
+Save $158
+
+Features
+
+Everything in Professional
+
+Unlimited Workspaces
+
+Unlimited Storage
+
+Unlimited Employees
+
+Unlimited Clients
+
+Unlimited Teams
+
+Advanced Permissions
+
+Audit Logs
+
+Enterprise Security
+
+SSO Ready
+
+API Access
+
+Webhook Support
+
+Custom Integrations
+
+Advanced Reporting
+
+Dedicated Support
+
+Priority Infrastructure
+
+Workspace Analytics
+
+Organization Dashboard
+
+Advanced Backup
+
+Team Activity Logs
+
+Custom Roles
+
+White Label Option
+
+FAQ
+
+Only real questions.
+
+No fake marketing.
+
+Examples
+
+Is my data synced across devices?
+
+Can I cancel anytime?
+
+How secure is my information?
+
+Can I switch plans later?
+
+Do yearly plans save money?
+
+Can I invite employees?
+
+Is Stripe used for payments?
+
+How is my data backed up?
+
+Contact
+
+Simple.
+
+No fake addresses.
+
+Fields
+
+Name
+
+Email
+
+Subject
+
+Message
+
+Send Button
+
+Authentication
+
+Sign In
+
+Email
+
+Password
+
+Remember Me
+
+Forgot Password
+
+Google Login
+
+GitHub Login
+
+Create Account
+
+Dashboard
+
+Beautiful modern sidebar.
+
+Sections
+
+Home
+
+Projects
+
+Tasks
+
+Calendar
+
+Meetings
+
+Finance
+
+Employees
+
+Clients
+
+Notes
+
+Files
+
+Analytics
+
+Notifications
+
+Billing
+
+Settings
+
+Profile
+
+Dashboard Home
+
+Welcome message
+
+Today's Tasks
+
+Upcoming Meetings
+
+Calendar
+
+Recent Activity
+
+Financial Summary
+
+Quick Actions
+
+Projects Progress
+
+Goals
+
+Notifications
+
+Projects
+
+Kanban
+
+List
+
+Timeline
+
+Board View
+
+Task Assignment
+
+Status
+
+Priority
+
+Deadlines
+
+Attachments
+
+Comments
+
+Calendar
+
+Month
+
+Week
+
+Day
+
+Agenda
+
+Recurring Events
+
+Meeting Scheduling
+
+Drag & Drop
+
+Meetings
+
+Upcoming
+
+Past
+
+Meeting Notes
+
+Agenda
+
+Participants
+
+Reminders
+
+Attachments
+
+Finance
+
+Income
+
+Expenses
+
+Invoices
+
+Budgets
+
+Subscriptions
+
+Charts
+
+Profit
+
+Reports
+
+CSV Export
+
+Employees
+
+Employee Profiles
+
+Departments
+
+Roles
+
+Assigned Tasks
+
+Permissions
+
+Attendance
+
+Workload
+
+Settings
+
+Profile
+
+Workspace
+
+Notifications
+
+Security
+
+Appearance
+
+Billing
+
+Members
+
+Integrations
+
+Stripe Checkout
+
+Use Stripe Checkout.
+
+Monthly billing.
+
+Yearly billing.
+
+Upgrade
+
+Downgrade
+
+Cancel Subscription
+
+Billing History
+
+Invoices
+
+Secure Checkout
+
+Design Style
+
+Very clean.
+
+Large spacing.
+
+Rounded cards.
+
+Minimal icons.
+
+Soft shadows.
+
+Professional.
+
+No visual clutter.
+
+Fast loading.
+
+Responsive.
+
+Performance
+
+Optimized.
+
+Lazy loading.
+
+Code splitting.
+
+Image optimization.
+
+SEO ready.
+
+Accessibility compliant.
+
+Responsive for
+
+Desktop
+
+Tablet
+
+Mobile
+
+Backend
+
+Use
+
+Next.js
+
+React
+
+TypeScript
+
+Tailwind CSS
+
+shadcn/ui
+
+Framer Motion
+
+Supabase
+
+PostgreSQL
+
+Prisma
+
+Stripe
+
+NextAuth
+
+React Query
+
+Zod
+
+React Hook Form
+
+Cloud Storage
+
+Real Authentication
+
+Database persistence
+
+Autosave
+
+Cloud synchronization
+
+Protected routes
+
+Server-side rendering where appropriate.
+
+Security
+
+Encrypted authentication
+
+Secure cookies
+
+Role-based permissions
+
+Input validation
+
+CSRF protection
+
+Rate limiting
+
+Secure API routes
+
+Environment variables
+
+Password hashing
+
+JWT sessions
+
+SEO
+
+Meta tags
+
+Open Graph
+
+Twitter Cards
+
+Sitemap
+
+Robots.txt
+
+Structured Data
+
+Fast Lighthouse scores
+
+General Rules
+
+Do not use fake reviews.
+
+Do not use fake customer counts.
+
+Do not use fake company logos.
+
+Do not invent statistics.
+
+Do not include placeholder testimonials.
+
+Only include:
+
+Landing Page
+
+Features
+
+Pricing
+
+FAQ
+
+Contact
+
+Authentication
+
+Dashboard
+
+Stripe Checkout
+
+The application must feel like a premium SaaS product that could compete with Notion, ClickUp, Monday.com, Asana, and Linear while maintaining its own clean identity. It should be visually consistent with the uploaded Brisk logo, using a refined monochrome design language with excellent spacing, intuitive navigation, smooth animations, persistent cloud synchronization, and production-ready code that is scalable, secure, and polished.

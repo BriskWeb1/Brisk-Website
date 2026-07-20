@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Brisk"
+version = "1.0.0"
+id = "artifacts/brisk"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18281
+
+[services.development]
+run = "pnpm --filter @workspace/brisk run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/brisk", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/brisk/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18281"
+BASE_PATH = "/"

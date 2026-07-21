@@ -10,6 +10,8 @@ export const profilesTable = pgTable("profiles", {
   avatarUrl: text("avatar_url"),
   role: text("role").notNull().default("member"),
   plan: text("plan").notNull().default("starter"),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

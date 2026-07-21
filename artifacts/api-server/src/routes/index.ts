@@ -12,6 +12,7 @@ import employeesRouter from "./employees";
 import clientsRouter from "./clients";
 import notesRouter from "./notes";
 import notificationsRouter from "./notifications";
+import billingRouter from "./billing";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(employeesRouter);
 router.use(clientsRouter);
 router.use(notesRouter);
 router.use(notificationsRouter);
+router.use(billingRouter);
 
 export default router;

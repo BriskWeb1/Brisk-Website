@@ -7,6 +7,7 @@ import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { queryClient } from "@/lib/queryClient";
+import { ThemeProvider } from "@/lib/theme";
 
 import Landing from "@/pages/Landing";
 import Pricing from "@/pages/Pricing";
@@ -84,19 +85,84 @@ const clerkAppearance = {
   },
 };
 
+function AuthLayout({ children, quote, author, authorRole }: {
+  children: React.ReactNode;
+  quote: string;
+  author: string;
+  authorRole: string;
+}) {
+  return (
+    <div className="min-h-[100dvh] flex">
+      {/* Left — dark brand panel */}
+      <div className="hidden lg:flex flex-col justify-between w-[480px] bg-[#111] p-12 shrink-0 relative overflow-hidden">
+        {/* Decorative ambient blobs */}
+        <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-white/[0.02] blur-[80px] pointer-events-none" />
+        <div className="absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-white/[0.03] blur-[80px] pointer-events-none" />
+        {/* Top: logo + wordmark */}
+        <div className="flex items-center gap-3 relative z-10">
+          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
+            <img src={`${basePath}/logo.png`} alt="Brisk" className="w-full h-full object-cover" />
+          </div>
+          <span className="text-white font-extrabold text-lg tracking-tight">Brisk</span>
+        </div>
+        {/* Middle: testimonial */}
+        <div className="relative z-10">
+          <div className="text-white/15 text-6xl font-serif leading-none mb-4">"</div>
+          <blockquote className="text-white/80 text-lg leading-relaxed mb-8 font-medium">
+            {quote}
+          </blockquote>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-white/10 border border-white/10 flex items-center justify-center text-[13px] font-bold text-white/60">
+              {author.charAt(0)}
+            </div>
+            <div>
+              <p className="text-sm font-bold text-white">{author}</p>
+              <p className="text-xs text-white/40">{authorRole}</p>
+            </div>
+          </div>
+        </div>
+        {/* Bottom: copyright */}
+        <p className="text-white/20 text-xs relative z-10">© 2026 Brisk Inc. All rights reserved.</p>
+      </div>
+
+      {/* Right — Clerk form */}
+      <div className="flex-1 flex items-center justify-center bg-[#F7F7F7] px-4 py-12">
+        <div className="w-full max-w-[480px]">
+          {/* Mobile logo (shown when side panel is hidden) */}
+          <div className="flex lg:hidden items-center gap-3 justify-center mb-8">
+            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
+              <img src={`${basePath}/logo.png`} alt="Brisk" className="w-full h-full object-cover" />
+            </div>
+            <span className="font-extrabold text-lg tracking-tight text-[#111]">Brisk</span>
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+    <AuthLayout
+      quote="Brisk replaced five different tools for our agency. Everything is in one place and the team actually enjoys using it."
+      author="Sarah Chen"
+      authorRole="CEO, Momentum Studio"
+    >
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
-    </div>
+    </AuthLayout>
   );
 }
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+    <AuthLayout
+      quote="We onboarded the whole team in a single afternoon. The interface is genuinely beautiful and fast."
+      author="Marcus Rivera"
+      authorRole="CTO, Nova Labs"
+    >
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
-    </div>
+    </AuthLayout>
   );
 }
 
@@ -150,10 +216,7 @@ function ClerkQueryClientCacheInvalidator() {
   useEffect(() => {
     const unsubscribe = addListener(({ user }) => {
       const userId = user?.id ?? null;
-      if (
-        prevUserIdRef.current !== undefined &&
-        prevUserIdRef.current !== userId
-      ) {
+      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
         queryClient.clear();
       }
       prevUserIdRef.current = userId;
@@ -184,15 +247,15 @@ function ClerkProviderWithRoutes() {
             <Route path="/" component={HomeRedirect} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
-            
+
             <Route path="/pricing" component={Pricing} />
             <Route path="/faq" component={FAQ} />
             <Route path="/contact" component={Contact} />
             <Route path="/privacy" component={Privacy} />
             <Route path="/terms" component={Terms} />
-            
+
             <Route path="/dashboard/*?" component={DashboardRoutes} />
-            
+
             <Route component={NotFound} />
           </Switch>
           <Toaster />
@@ -204,9 +267,11 @@ function ClerkProviderWithRoutes() {
 
 function App() {
   return (
-    <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
-    </WouterRouter>
+    <ThemeProvider>
+      <WouterRouter base={basePath}>
+        <ClerkProviderWithRoutes />
+      </WouterRouter>
+    </ThemeProvider>
   );
 }
 

@@ -317,7 +317,7 @@ export default function Billing() {
             <CheckCircle2 className="w-4 h-4" /> Cancel anytime
           </div>
           <div className="flex items-center gap-2 text-[12px] text-gray-400 font-medium">
-            <CheckCircle2 className="w-4 h-4" /> 30-day money-back guarantee
+            <CheckCircle2 className="w-4 h-4" /> 7-day money-back guarantee
           </div>
         </div>
 

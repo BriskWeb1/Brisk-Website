@@ -73,23 +73,26 @@ router.get("/finance/summary", requireAuth, async (req, res): Promise<void> => {
     .where(and(eq(transactionsTable.userId, userId), eq(transactionsTable.type, "expense")))
     .groupBy(transactionsTable.category);
 
-  const totalExpensesForPct = expensesByCategory.reduce((acc, e) => acc + e.amount, 0) || 1;
+  // node-postgres can return numeric aggregates as strings even after ::float cast,
+  // so always coerce to Number() before arithmetic to avoid string concatenation.
+  const totalExpensesForPct =
+    expensesByCategory.reduce((acc, e) => acc + Number(e.amount), 0) || 1;
 
-  const totalIncome = income[0]?.total ?? 0;
-  const totalExpenses = expenses[0]?.total ?? 0;
+  const totalIncome = Number(income[0]?.total ?? 0);
+  const totalExpenses = Number(expenses[0]?.total ?? 0);
 
   res.json({
     totalIncome,
     totalExpenses,
     netProfit: totalIncome - totalExpenses,
-    pendingInvoicesAmount: pendingInvoices[0]?.total ?? 0,
-    pendingInvoicesCount: pendingInvoices[0]?.count ?? 0,
-    monthlyIncome,
-    monthlyExpenses,
+    pendingInvoicesAmount: Number(pendingInvoices[0]?.total ?? 0),
+    pendingInvoicesCount: Number(pendingInvoices[0]?.count ?? 0),
+    monthlyIncome: monthlyIncome.map((m) => ({ ...m, amount: Number(m.amount) })),
+    monthlyExpenses: monthlyExpenses.map((m) => ({ ...m, amount: Number(m.amount) })),
     expensesByCategory: expensesByCategory.map((e) => ({
       category: e.category,
-      amount: e.amount,
-      percentage: Math.round((e.amount / totalExpensesForPct) * 100),
+      amount: Number(e.amount),
+      percentage: Math.round((Number(e.amount) / totalExpensesForPct) * 100),
     })),
   });
 });

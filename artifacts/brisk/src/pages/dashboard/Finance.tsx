@@ -65,17 +65,28 @@ export default function Finance() {
     );
   };
 
-  // Calculate percentages from amounts (don't rely on API's c.percentage which may be undefined)
-  const totalExpenseAmount = (summary?.expensesByCategory ?? []).reduce(
-    (sum, c) => sum + (Number(c.amount) || 0),
-    0
-  );
-  const withPct = (summary?.expensesByCategory ?? []).map(c => ({
+  // Merge monthly income + expenses by month name so bar chart is always aligned
+  const mergedMonthly = (() => {
+    const map = new Map<string, { month: string; income: number; expense: number }>();
+    (summary?.monthlyIncome ?? []).forEach((m) => {
+      map.set(m.month, { month: m.month, income: Number(m.amount) || 0, expense: 0 });
+    });
+    (summary?.monthlyExpenses ?? []).forEach((m) => {
+      const existing = map.get(m.month);
+      if (existing) {
+        existing.expense = Number(m.amount) || 0;
+      } else {
+        map.set(m.month, { month: m.month, income: 0, expense: Number(m.amount) || 0 });
+      }
+    });
+    return Array.from(map.values());
+  })();
+
+  // Use server-computed percentage directly (server coerces to Number before dividing)
+  const withPct = (summary?.expensesByCategory ?? []).map((c) => ({
     ...c,
-    computedPct:
-      totalExpenseAmount > 0
-        ? Math.round(((Number(c.amount) || 0) / totalExpenseAmount) * 100)
-        : 0,
+    amount: Number(c.amount) || 0,
+    computedPct: (c as any).percentage ?? 0,
   }));
 
   if (loadingSummary || loadingTx) {
@@ -211,21 +222,14 @@ export default function Finance() {
               </div>
             </div>
             <div className="p-5">
-              {(!summary?.monthlyIncome || summary.monthlyIncome.length === 0) ? (
+              {mergedMonthly.length === 0 ? (
                 <div className="h-[260px] flex items-center justify-center text-sm text-gray-400">
                   No data yet. Add transactions to see your chart.
                 </div>
               ) : (
                 <div className="h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={summary.monthlyIncome.map((inc, i) => ({
-                        month: inc.month,
-                        income: Number(inc.amount) || 0,
-                        expense: Number(summary.monthlyExpenses?.[i]?.amount) || 0,
-                      }))}
-                      barGap={4}
-                    >
+                    <BarChart data={mergedMonthly} barGap={4}>
                       <XAxis dataKey="month" fontSize={11} tickLine={false} axisLine={false} tickMargin={10} tick={{ fill: "#9CA3AF" }} />
                       <YAxis
                         fontSize={11}

@@ -1,3 +1,4 @@
 - [Brisk architecture](brisk-arch.md) — full SaaS workspace; stack, auth, schema, and OpenAPI codegen decisions
+- [Brisk API auth setup](brisk-auth-api-setup.md) — setAuthTokenGetter must be wired to Clerk getToken() in App.tsx or every API call returns 401
 - [Drizzle date column quirks](drizzle-date-quirks.md) — date/numeric columns need string conversion; toDateStr helper pattern
 - [Stripe integration setup](stripe-setup.md) — connector field names, runMigrations quirk, seed script pattern

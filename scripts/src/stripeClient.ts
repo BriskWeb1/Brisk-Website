@@ -1,6 +1,12 @@
 import Stripe from 'stripe';
 
 async function getStripeCredentials(): Promise<{ secretKey: string }> {
+  // Prefer explicit env vars (live keys) over the Replit connector (sandbox)
+  if (process.env.STRIPE_SECRET_KEY) {
+    return { secretKey: process.env.STRIPE_SECRET_KEY };
+  }
+
+  // Fallback: Replit connector (test/sandbox keys)
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? "repl " + process.env.REPL_IDENTITY
@@ -9,7 +15,7 @@ async function getStripeCredentials(): Promise<{ secretKey: string }> {
       : null;
 
   if (!hostname || !xReplitToken) {
-    throw new Error('Missing Replit environment variables. Ensure the Stripe integration is connected.');
+    throw new Error('Missing Stripe credentials. Set STRIPE_SECRET_KEY or connect the Stripe integration.');
   }
 
   const resp = await fetch(

@@ -176,10 +176,28 @@ export default function Invoices() {
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">{inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '—'}</td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button className="p-2 text-gray-400 hover:text-gray-700 hover:bg-[#FAFAFA] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB]">
+                          <button
+                            className="p-2 text-gray-400 hover:text-gray-700 hover:bg-[#FAFAFA] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB] cursor-pointer"
+                            title="Download invoice"
+                            onClick={() => {
+                              const lines = [
+                                `Invoice: ${inv.invoiceNumber}`,
+                                `Client: ${inv.clientName || '—'}`,
+                                `Amount: ${inv.amount}`,
+                                `Status: ${inv.status}`,
+                                `Issued: ${new Date(inv.issuedDate).toLocaleDateString()}`,
+                                `Due: ${inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '—'}`,
+                              ].join('\n');
+                              const a = Object.assign(document.createElement('a'), {
+                                href: URL.createObjectURL(new Blob([lines], { type: 'text/plain' })),
+                                download: `${inv.invoiceNumber}.txt`,
+                              });
+                              a.click();
+                            }}
+                          >
                             <Download className="w-4 h-4" />
                           </button>
-                          <button className="p-2 text-gray-400 hover:text-gray-700 hover:bg-[#FAFAFA] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB]">
+                          <button className="p-2 text-gray-400 hover:text-gray-700 hover:bg-[#FAFAFA] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB] cursor-pointer" title="More options">
                             <MoreHorizontal className="w-4 h-4" />
                           </button>
                         </div>

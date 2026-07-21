@@ -201,6 +201,11 @@
   box-shadow: var(--shadow-float);
 }
 
+/* Global cursor fix — every button/[role=button] should look clickable */
+button, [role="button"], summary {
+  cursor: pointer;
+}
+
 /* Premium button */
 .btn-primary {
   background: #111111;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useGetProject, useListTasks, useCreateTask, useUpdateTask, useDeleteTask } from "@workspace/api-client-react";
+import { useGetProject, useListTasks, useCreateTask, useUpdateTask, useDeleteTask, useUpdateProject, getGetProjectQueryKey } from "@workspace/api-client-react";
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -37,11 +37,32 @@ export default function ProjectDetail() {
 
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
+  const updateProject = useUpdateProject();
   const queryClient = useQueryClient();
 
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<any>(null);
   const [defaultStatus, setDefaultStatus] = useState<string>("todo");
+
+  const editProjectForm = useForm<{ name: string; description: string }>({
+    defaultValues: { name: "", description: "" },
+  });
+
+  useEffect(() => {
+    if (editOpen && project) {
+      editProjectForm.reset({ name: project.name ?? "", description: project.description ?? "" });
+    }
+  }, [editOpen, project]);
+
+  const onSaveProject = (data: { name: string; description: string }) => {
+    updateProject.mutate({ id: projectId, data }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetProjectQueryKey(projectId) });
+        setEditOpen(false);
+      }
+    });
+  };
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -125,9 +146,33 @@ export default function ProjectDetail() {
               {project.description && <p className="text-[13px] text-gray-400 mt-1 max-w-2xl">{project.description}</p>}
             </div>
             <div className="flex gap-2 shrink-0">
-              <button className="inline-flex items-center gap-2 bg-white border border-[#E5E7EB] text-gray-700 rounded-xl px-4 py-2 font-semibold text-[13px] hover:bg-[#FAFAFA] transition-colors">
-                Edit Project
-              </button>
+              <Sheet open={editOpen} onOpenChange={setEditOpen}>
+                <SheetTrigger asChild>
+                  <button className="inline-flex items-center gap-2 bg-white border border-[#E5E7EB] text-gray-700 rounded-xl px-4 py-2 font-semibold text-[13px] hover:bg-[#FAFAFA] transition-colors cursor-pointer">
+                    Edit Project
+                  </button>
+                </SheetTrigger>
+                <SheetContent className="sm:max-w-md">
+                  <SheetHeader className="mb-6">
+                    <SheetTitle>Edit Project</SheetTitle>
+                  </SheetHeader>
+                  <form onSubmit={editProjectForm.handleSubmit(onSaveProject)} className="space-y-5">
+                    <div className="space-y-2">
+                      <label className="text-[13px] font-semibold text-gray-700">Project Name</label>
+                      <Input {...editProjectForm.register("name", { required: true })} placeholder="Project name" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[13px] font-semibold text-gray-700">Description</label>
+                      <Textarea {...editProjectForm.register("description")} placeholder="What is this project about?" className="resize-none" rows={4} />
+                    </div>
+                    <div className="pt-2">
+                      <Button type="submit" className="w-full" disabled={updateProject.isPending}>
+                        {updateProject.isPending ? "Saving…" : "Save Changes"}
+                      </Button>
+                    </div>
+                  </form>
+                </SheetContent>
+              </Sheet>
               <motion.button
                 whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}
                 whileTap={{ scale: 0.98 }}

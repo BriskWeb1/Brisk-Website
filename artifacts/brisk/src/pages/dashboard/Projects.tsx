@@ -182,7 +182,11 @@ export default function Projects() {
                         {project.dueDate ? new Date(project.dueDate).toLocaleDateString() : '—'}
                       </td>
                       <td className="px-5 py-3.5 text-right">
-                        <button className="p-2 text-gray-400 hover:text-gray-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          className="p-2 text-gray-400 hover:text-gray-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          title="Open project"
+                          onClick={() => window.location.href = `/dashboard/projects/${project.id}`}
+                        >
                           <MoreHorizontal className="w-4 h-4" />
                         </button>
                       </td>

@@ -10,14 +10,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ExternalLink, ShieldCheck, Sun, Moon } from "lucide-react";
-import { useUser, UserProfile } from "@clerk/react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useUser, useClerk } from "@clerk/react";
 import { useTheme } from "@/lib/theme";
 
 export default function Settings() {
   const { data: profile } = useGetProfile();
   const { user } = useUser();
-  const [avatarOpen, setAvatarOpen] = React.useState(false);
+  const { openUserProfile } = useClerk();
   const updateProfile = useUpdateProfile();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -74,7 +73,7 @@ export default function Settings() {
                         whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                         whileTap={{ scale: 0.98 }}
                         type="button"
-                        onClick={() => setAvatarOpen(true)}
+                        onClick={() => openUserProfile()}
                         className="bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/10 text-gray-700 dark:text-white rounded-xl px-4 py-2 text-[13px] font-semibold mb-2 block cursor-pointer"
                       >
                         Change Avatar
@@ -222,12 +221,6 @@ export default function Settings() {
         </Tabs>
       </motion.div>
 
-      {/* Clerk profile dialog */}
-      <Dialog open={avatarOpen} onOpenChange={setAvatarOpen}>
-        <DialogContent className="max-w-3xl p-0 overflow-hidden bg-transparent border-none shadow-none">
-          <UserProfile routing="hash" />
-        </DialogContent>
-      </Dialog>
     </DashboardLayout>
   );
 }

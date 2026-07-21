@@ -8,3 +8,4 @@ export * from "./employees";
 export * from "./clients";
 export * from "./notes";
 export * from "./notifications";
+export * from "./project_collab";

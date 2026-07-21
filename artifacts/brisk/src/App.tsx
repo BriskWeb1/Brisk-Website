@@ -18,6 +18,7 @@ import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
 import NotFound from "@/pages/not-found";
 
+import JoinProject from "@/pages/JoinProject";
 import DashboardHome from "@/pages/dashboard/DashboardHome";
 import Projects from "@/pages/dashboard/Projects";
 import ProjectDetail from "@/pages/dashboard/ProjectDetail";
@@ -292,6 +293,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/terms" component={Terms} />
 
             <Route path="/dashboard/*?" component={DashboardRoutes} />
+            <Route path="/join/:token" component={JoinProject} />
 
             <Route component={NotFound} />
           </Switch>

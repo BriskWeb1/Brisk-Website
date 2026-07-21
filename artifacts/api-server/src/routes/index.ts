@@ -13,6 +13,7 @@ import clientsRouter from "./clients";
 import notesRouter from "./notes";
 import notificationsRouter from "./notifications";
 import billingRouter from "./billing";
+import projectCollabRouter from "./project-collab";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(clientsRouter);
 router.use(notesRouter);
 router.use(notificationsRouter);
 router.use(billingRouter);
+router.use(projectCollabRouter);
 
 export default router;

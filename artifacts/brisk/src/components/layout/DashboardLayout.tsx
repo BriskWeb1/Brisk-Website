@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useUser, useClerk } from "@clerk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/lib/theme";
@@ -13,7 +13,11 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useLocation as useNav } from "wouter";
+import {
+  CommandDialog, CommandEmpty, CommandGroup, CommandInput,
+  CommandItem, CommandList, CommandShortcut,
+} from "@/components/ui/command";
 
 const NAV = [
   { href: "/dashboard",             icon: LayoutDashboard, label: "Home"      },
@@ -32,12 +36,41 @@ const NAV = [
 const SIDEBAR_W = 228;
 const SIDEBAR_COLLAPSED_W = 64;
 
+const SEARCH_ITEMS = [
+  { group: "Navigate", href: "/dashboard",               icon: LayoutDashboard, label: "Home"          },
+  { group: "Navigate", href: "/dashboard/projects",      icon: FolderKanban,    label: "Projects"      },
+  { group: "Navigate", href: "/dashboard/tasks",         icon: CheckSquare,     label: "Tasks"         },
+  { group: "Navigate", href: "/dashboard/calendar",      icon: Calendar,        label: "Calendar"      },
+  { group: "Navigate", href: "/dashboard/meetings",      icon: Video,           label: "Meetings"      },
+  { group: "Navigate", href: "/dashboard/finance",       icon: DollarSign,      label: "Finance"       },
+  { group: "Navigate", href: "/dashboard/invoices",      icon: FileText,        label: "Invoices"      },
+  { group: "Navigate", href: "/dashboard/employees",     icon: Users,           label: "Team"          },
+  { group: "Navigate", href: "/dashboard/clients",       icon: UserSquare,      label: "Clients"       },
+  { group: "Navigate", href: "/dashboard/notes",         icon: StickyNote,      label: "Notes"         },
+  { group: "Navigate", href: "/dashboard/notifications", icon: Bell,            label: "Notifications" },
+  { group: "Settings", href: "/dashboard/billing",       icon: CreditCard,      label: "Billing"       },
+  { group: "Settings", href: "/dashboard/settings",      icon: SettingsIcon,    label: "Settings"      },
+];
+
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
   const { signOut } = useClerk();
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { isDark } = useTheme();
+
+  // ⌘K / Ctrl+K to open search
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setSearchOpen(prev => !prev);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   const isActive = (href: string) =>
     href === "/dashboard"
@@ -262,12 +295,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           }}
         >
           {/* Search */}
-          <div className="flex items-center gap-2 text-sm text-gray-400 cursor-text">
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+          >
             <Search className="w-3.5 h-3.5" />
             <span className="hidden sm:block text-[13px]">Search Brisk…</span>
             <span className="hidden sm:flex ml-4 items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md font-medium"
               style={{ background: isDark ? "rgba(255,255,255,0.08)" : "#F0F0F0", color: isDark ? "#777" : "#999" }}>⌘K</span>
-          </div>
+          </button>
           <div className="flex items-center gap-2">
             <Link href="/dashboard/notifications"
               className="relative p-2 rounded-xl text-gray-400 transition-colors"
@@ -294,6 +330,36 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           {children}
         </motion.div>
       </motion.div>
+
+      {/* ── Command palette ── */}
+      <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <CommandInput placeholder="Search pages, actions…" />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          {["Navigate", "Settings"].map(group => {
+            const items = SEARCH_ITEMS.filter(i => i.group === group);
+            return (
+              <CommandGroup key={group} heading={group}>
+                {items.map(({ href, icon: Icon, label }) => (
+                  <CommandItem
+                    key={href}
+                    value={label}
+                    onSelect={() => {
+                      navigate(href);
+                      setSearchOpen(false);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <Icon className="mr-2 h-4 w-4 opacity-60" />
+                    <span>{label}</span>
+                    <CommandShortcut>{href.replace("/dashboard", "") || "/"}</CommandShortcut>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            );
+          })}
+        </CommandList>
+      </CommandDialog>
     </div>
   );
 }

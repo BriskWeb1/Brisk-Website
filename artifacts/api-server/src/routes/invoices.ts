@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db, invoicesTable, clientsTable } from "@workspace/db";
 import {
   CreateInvoiceBody,
@@ -11,6 +11,7 @@ import {
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { toDateStr } from "../lib/dateUtils";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
@@ -30,7 +31,7 @@ async function enrichInvoice(inv: any, userId: string) {
   return { ...inv, amount: parseFloat(inv.amount), clientName };
 }
 
-router.get("/invoices", requireAuth, async (req, res): Promise<void> => {
+router.get("/invoices", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListInvoicesQueryParams.safeParse(req.query);
 
@@ -42,9 +43,9 @@ router.get("/invoices", requireAuth, async (req, res): Promise<void> => {
   const invoices = await db.select().from(invoicesTable).where(and(...conditions)).orderBy(invoicesTable.createdAt);
   const enriched = await Promise.all(invoices.map((i) => enrichInvoice(i, userId)));
   res.json(enriched);
-});
+}));
 
-router.post("/invoices", requireAuth, async (req, res): Promise<void> => {
+router.post("/invoices", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateInvoiceBody.safeParse(req.body);
   if (!parsed.success) {
@@ -61,9 +62,9 @@ router.post("/invoices", requireAuth, async (req, res): Promise<void> => {
     issuedDate: toDateStr(parsed.data.issuedDate)!,
   }).returning();
   res.status(201).json(await enrichInvoice(inv, userId));
-});
+}));
 
-router.get("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/invoices/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetInvoiceParams.safeParse(req.params);
   if (!params.success) {
@@ -79,9 +80,9 @@ router.get("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(await enrichInvoice(inv, userId));
-});
+}));
 
-router.patch("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/invoices/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateInvoiceParams.safeParse(req.params);
   if (!params.success) {
@@ -94,9 +95,17 @@ router.patch("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  if (updates.amount !== undefined) updates.amount = String(updates.amount);
+  if (updates.dueDate !== undefined) updates.dueDate = toDateStr(updates.dueDate as any);
+  if (updates.issuedDate !== undefined) updates.issuedDate = toDateStr(updates.issuedDate as any);
+
   const [inv] = await db
     .update(invoicesTable)
-    .set({ ...parsed.data, amount: parsed.data.amount != null ? String(parsed.data.amount) : undefined, dueDate: toDateStr(parsed.data.dueDate) ?? undefined, issuedDate: toDateStr(parsed.data.issuedDate) ?? undefined })
+    .set(updates)
     .where(and(eq(invoicesTable.id, params.data.id), eq(invoicesTable.userId, userId)))
     .returning();
 
@@ -105,9 +114,9 @@ router.patch("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(await enrichInvoice(inv, userId));
-});
+}));
 
-router.delete("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/invoices/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteInvoiceParams.safeParse(req.params);
   if (!params.success) {
@@ -125,6 +134,6 @@ router.delete("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

@@ -10,10 +10,11 @@ import {
   DeleteMeetingParams,
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/meetings", requireAuth, async (req, res): Promise<void> => {
+router.get("/meetings", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListMeetingsQueryParams.safeParse(req.query);
   const now = new Date();
@@ -27,9 +28,9 @@ router.get("/meetings", requireAuth, async (req, res): Promise<void> => {
 
   const meetings = await db.select().from(meetingsTable).where(and(...conditions)).orderBy(meetingsTable.scheduledAt);
   res.json(meetings);
-});
+}));
 
-router.post("/meetings", requireAuth, async (req, res): Promise<void> => {
+router.post("/meetings", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateMeetingBody.safeParse(req.body);
   if (!parsed.success) {
@@ -44,9 +45,9 @@ router.post("/meetings", requireAuth, async (req, res): Promise<void> => {
     participants: parsed.data.participants ?? [],
   }).returning();
   res.status(201).json(meeting);
-});
+}));
 
-router.get("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/meetings/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetMeetingParams.safeParse(req.params);
   if (!params.success) {
@@ -62,9 +63,9 @@ router.get("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(meeting);
-});
+}));
 
-router.patch("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/meetings/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateMeetingParams.safeParse(req.params);
   if (!params.success) {
@@ -77,8 +78,11 @@ router.patch("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const updates: Record<string, unknown> = { ...parsed.data };
-  if (parsed.data.scheduledAt) updates.scheduledAt = new Date(parsed.data.scheduledAt);
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  if (updates.scheduledAt !== undefined) updates.scheduledAt = new Date(updates.scheduledAt as any);
 
   const [meeting] = await db
     .update(meetingsTable)
@@ -91,9 +95,9 @@ router.patch("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(meeting);
-});
+}));
 
-router.delete("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/meetings/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteMeetingParams.safeParse(req.params);
   if (!params.success) {
@@ -111,6 +115,6 @@ router.delete("/meetings/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

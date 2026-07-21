@@ -68,4 +68,16 @@ app.use(
 
 app.use("/api", router);
 
+// Global error handler — catches anything forwarded via next(err) from asyncHandler
+// or any synchronous throws inside route middleware. Returns 500 instead of hanging
+// the request (which the proxy would turn into a 502).
+app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  logger.error({ err, url: req.url, method: req.method }, "Unhandled route error");
+  const status = typeof err?.status === "number" ? err.status : 500;
+  const message = err?.message ?? "Internal server error";
+  if (!res.headersSent) {
+    res.status(status).json({ error: message });
+  }
+});
+
 export default app;

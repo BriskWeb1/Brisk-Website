@@ -11,10 +11,11 @@ import {
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { toDateStr } from "../lib/dateUtils";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/projects", requireAuth, async (req, res): Promise<void> => {
+router.get("/projects", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListProjectsQueryParams.safeParse(req.query);
 
@@ -46,9 +47,9 @@ router.get("/projects", requireAuth, async (req, res): Promise<void> => {
   });
 
   res.json(result);
-});
+}));
 
-router.post("/projects", requireAuth, async (req, res): Promise<void> => {
+router.post("/projects", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateProjectBody.safeParse(req.body);
   if (!parsed.success) {
@@ -62,9 +63,9 @@ router.post("/projects", requireAuth, async (req, res): Promise<void> => {
     .returning();
 
   res.status(201).json({ ...project, taskCount: 0, completedTaskCount: 0, progress: 0 });
-});
+}));
 
-router.get("/projects/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/projects/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetProjectParams.safeParse(req.params);
   if (!params.success) {
@@ -93,9 +94,9 @@ router.get("/projects/:id", requireAuth, async (req, res): Promise<void> => {
   const progress = taskCount > 0 ? Math.round((completedTaskCount / taskCount) * 100) : 0;
 
   res.json({ ...project, taskCount, completedTaskCount, progress });
-});
+}));
 
-router.patch("/projects/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/projects/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateProjectParams.safeParse(req.params);
   if (!params.success) {
@@ -108,9 +109,16 @@ router.patch("/projects/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  if (updates.dueDate !== undefined) updates.dueDate = toDateStr(updates.dueDate as any);
+  updates.updatedAt = new Date();
+
   const [project] = await db
     .update(projectsTable)
-    .set({ ...parsed.data, dueDate: toDateStr(parsed.data.dueDate), updatedAt: new Date() })
+    .set(updates)
     .where(and(eq(projectsTable.id, params.data.id), eq(projectsTable.userId, userId)))
     .returning();
 
@@ -120,9 +128,9 @@ router.patch("/projects/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.json({ ...project, taskCount: 0, completedTaskCount: 0, progress: 0 });
-});
+}));
 
-router.delete("/projects/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/projects/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteProjectParams.safeParse(req.params);
   if (!params.success) {
@@ -141,6 +149,6 @@ router.delete("/projects/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.sendStatus(204);
-});
+}));
 
 export default router;

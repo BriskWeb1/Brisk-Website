@@ -3,10 +3,11 @@ import { eq, and, sql, gte } from "drizzle-orm";
 import { db, projectsTable, tasksTable, meetingsTable, transactionsTable, clientsTable, employeesTable, activityLogTable } from "@workspace/db";
 import { GetDashboardActivityQueryParams } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> => {
+router.get("/dashboard/summary", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
 
   const [projectStats] = await db
@@ -88,23 +89,23 @@ router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> =>
     .limit(3);
 
   res.json({
-    totalProjects: projectStats?.total ?? 0,
-    activeProjects: projectStats?.active ?? 0,
-    totalTasks: taskStats?.total ?? 0,
-    completedTasks: taskStats?.completed ?? 0,
-    overdueTasksCount: taskStats?.overdue ?? 0,
-    upcomingMeetingsCount: meetingStats?.upcoming ?? 0,
-    totalIncome: income?.total ?? 0,
-    totalExpenses: expenses?.total ?? 0,
-    totalClients: clientStats?.total ?? 0,
-    totalEmployees: empStats?.total ?? 0,
+    totalProjects: Number(projectStats?.total ?? 0),
+    activeProjects: Number(projectStats?.active ?? 0),
+    totalTasks: Number(taskStats?.total ?? 0),
+    completedTasks: Number(taskStats?.completed ?? 0),
+    overdueTasksCount: Number(taskStats?.overdue ?? 0),
+    upcomingMeetingsCount: Number(meetingStats?.upcoming ?? 0),
+    totalIncome: Number(income?.total ?? 0),
+    totalExpenses: Number(expenses?.total ?? 0),
+    totalClients: Number(clientStats?.total ?? 0),
+    totalEmployees: Number(empStats?.total ?? 0),
     recentProjects: enrichedProjects,
     todayTasks: todayTasks.map((t) => ({ ...t, projectName: null, assigneeName: null })),
     upcomingMeetings,
   });
-});
+}));
 
-router.get("/dashboard/activity", requireAuth, async (req, res): Promise<void> => {
+router.get("/dashboard/activity", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = GetDashboardActivityQueryParams.safeParse(req.query);
   const limit = query.success ? (query.data.limit ?? 20) : 20;
@@ -117,6 +118,6 @@ router.get("/dashboard/activity", requireAuth, async (req, res): Promise<void> =
     .limit(limit);
 
   res.json(activities);
-});
+}));
 
 export default router;

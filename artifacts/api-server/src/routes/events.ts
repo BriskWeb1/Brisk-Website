@@ -10,10 +10,11 @@ import {
   DeleteEventParams,
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/events", requireAuth, async (req, res): Promise<void> => {
+router.get("/events", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListEventsQueryParams.safeParse(req.query);
 
@@ -25,9 +26,9 @@ router.get("/events", requireAuth, async (req, res): Promise<void> => {
 
   const events = await db.select().from(eventsTable).where(and(...conditions)).orderBy(eventsTable.startDate);
   res.json(events);
-});
+}));
 
-router.post("/events", requireAuth, async (req, res): Promise<void> => {
+router.post("/events", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateEventBody.safeParse(req.body);
   if (!parsed.success) {
@@ -42,9 +43,9 @@ router.post("/events", requireAuth, async (req, res): Promise<void> => {
     endDate: new Date(parsed.data.endDate),
   }).returning();
   res.status(201).json(event);
-});
+}));
 
-router.get("/events/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/events/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetEventParams.safeParse(req.params);
   if (!params.success) {
@@ -60,9 +61,9 @@ router.get("/events/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(event);
-});
+}));
 
-router.patch("/events/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/events/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateEventParams.safeParse(req.params);
   if (!params.success) {
@@ -75,9 +76,12 @@ router.patch("/events/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const updates: Record<string, unknown> = { ...parsed.data };
-  if (parsed.data.startDate) updates.startDate = new Date(parsed.data.startDate);
-  if (parsed.data.endDate) updates.endDate = new Date(parsed.data.endDate);
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  if (updates.startDate !== undefined) updates.startDate = new Date(updates.startDate as any);
+  if (updates.endDate !== undefined) updates.endDate = new Date(updates.endDate as any);
 
   const [event] = await db
     .update(eventsTable)
@@ -90,9 +94,9 @@ router.patch("/events/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(event);
-});
+}));
 
-router.delete("/events/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/events/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteEventParams.safeParse(req.params);
   if (!params.success) {
@@ -110,6 +114,6 @@ router.delete("/events/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

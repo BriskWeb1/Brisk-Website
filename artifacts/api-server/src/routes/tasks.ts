@@ -11,6 +11,7 @@ import {
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { toDateStr } from "../lib/dateUtils";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
@@ -32,7 +33,7 @@ async function enrichTask(task: any, userId: string) {
   return { ...task, projectName, assigneeName };
 }
 
-router.get("/tasks", requireAuth, async (req, res): Promise<void> => {
+router.get("/tasks", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListTasksQueryParams.safeParse(req.query);
 
@@ -47,9 +48,9 @@ router.get("/tasks", requireAuth, async (req, res): Promise<void> => {
   const tasks = await db.select().from(tasksTable).where(and(...conditions)).orderBy(tasksTable.createdAt);
   const enriched = await Promise.all(tasks.map((t) => enrichTask(t, userId)));
   res.json(enriched);
-});
+}));
 
-router.post("/tasks", requireAuth, async (req, res): Promise<void> => {
+router.post("/tasks", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateTaskBody.safeParse(req.body);
   if (!parsed.success) {
@@ -57,12 +58,17 @@ router.post("/tasks", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const [task] = await db.insert(tasksTable).values({ ...parsed.data, userId, tags: parsed.data.tags ?? [], dueDate: toDateStr(parsed.data.dueDate) }).returning();
+  const [task] = await db.insert(tasksTable).values({
+    ...parsed.data,
+    userId,
+    tags: parsed.data.tags ?? [],
+    dueDate: toDateStr(parsed.data.dueDate),
+  }).returning();
   const enriched = await enrichTask(task, userId);
   res.status(201).json(enriched);
-});
+}));
 
-router.get("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/tasks/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetTaskParams.safeParse(req.params);
   if (!params.success) {
@@ -79,9 +85,9 @@ router.get("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.json(await enrichTask(task, userId));
-});
+}));
 
-router.patch("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/tasks/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateTaskParams.safeParse(req.params);
   if (!params.success) {
@@ -94,9 +100,19 @@ router.patch("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  // Strip undefined values so Drizzle does not attempt to SET notNull columns to null
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  if (updates.dueDate !== undefined) {
+    updates.dueDate = toDateStr(updates.dueDate as any);
+  }
+  updates.updatedAt = new Date();
+
   const [task] = await db
     .update(tasksTable)
-    .set({ ...parsed.data, dueDate: toDateStr(parsed.data.dueDate), updatedAt: new Date() })
+    .set(updates)
     .where(and(eq(tasksTable.id, params.data.id), eq(tasksTable.userId, userId)))
     .returning();
 
@@ -106,9 +122,9 @@ router.patch("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.json(await enrichTask(task, userId));
-});
+}));
 
-router.delete("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/tasks/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteTaskParams.safeParse(req.params);
   if (!params.success) {
@@ -127,6 +143,6 @@ router.delete("/tasks/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.sendStatus(204);
-});
+}));
 
 export default router;

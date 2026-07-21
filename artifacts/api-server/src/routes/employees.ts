@@ -11,10 +11,11 @@ import {
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { toDateStr } from "../lib/dateUtils";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/employees", requireAuth, async (req, res): Promise<void> => {
+router.get("/employees", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListEmployeesQueryParams.safeParse(req.query);
 
@@ -25,9 +26,9 @@ router.get("/employees", requireAuth, async (req, res): Promise<void> => {
 
   const employees = await db.select().from(employeesTable).where(and(...conditions)).orderBy(employeesTable.createdAt);
   res.json(employees);
-});
+}));
 
-router.post("/employees", requireAuth, async (req, res): Promise<void> => {
+router.post("/employees", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateEmployeeBody.safeParse(req.body);
   if (!parsed.success) {
@@ -35,11 +36,15 @@ router.post("/employees", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const [employee] = await db.insert(employeesTable).values({ ...parsed.data, userId, startDate: toDateStr(parsed.data.startDate) }).returning();
+  const [employee] = await db.insert(employeesTable).values({
+    ...parsed.data,
+    userId,
+    startDate: toDateStr(parsed.data.startDate),
+  }).returning();
   res.status(201).json(employee);
-});
+}));
 
-router.get("/employees/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/employees/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetEmployeeParams.safeParse(req.params);
   if (!params.success) {
@@ -55,9 +60,9 @@ router.get("/employees/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(employee);
-});
+}));
 
-router.patch("/employees/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/employees/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateEmployeeParams.safeParse(req.params);
   if (!params.success) {
@@ -70,9 +75,15 @@ router.patch("/employees/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  if (updates.startDate !== undefined) updates.startDate = toDateStr(updates.startDate as any);
+
   const [employee] = await db
     .update(employeesTable)
-    .set({ ...parsed.data, startDate: toDateStr(parsed.data.startDate) })
+    .set(updates)
     .where(and(eq(employeesTable.id, params.data.id), eq(employeesTable.userId, userId)))
     .returning();
 
@@ -81,9 +92,9 @@ router.patch("/employees/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(employee);
-});
+}));
 
-router.delete("/employees/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/employees/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteEmployeeParams.safeParse(req.params);
   if (!params.success) {
@@ -101,6 +112,6 @@ router.delete("/employees/:id", requireAuth, async (req, res): Promise<void> => 
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

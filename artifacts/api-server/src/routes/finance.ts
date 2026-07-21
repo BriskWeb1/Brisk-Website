@@ -10,11 +10,12 @@ import {
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { toDateStr } from "../lib/dateUtils";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
 // Finance summary
-router.get("/finance/summary", requireAuth, async (req, res): Promise<void> => {
+router.get("/finance/summary", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
 
   const income = await db
@@ -95,10 +96,10 @@ router.get("/finance/summary", requireAuth, async (req, res): Promise<void> => {
       percentage: Math.round((Number(e.amount) / totalExpensesForPct) * 100),
     })),
   });
-});
+}));
 
 // Transactions
-router.get("/transactions", requireAuth, async (req, res): Promise<void> => {
+router.get("/transactions", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const query = ListTransactionsQueryParams.safeParse(req.query);
 
@@ -128,9 +129,9 @@ router.get("/transactions", requireAuth, async (req, res): Promise<void> => {
   );
 
   res.json(enriched);
-});
+}));
 
-router.post("/transactions", requireAuth, async (req, res): Promise<void> => {
+router.post("/transactions", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateTransactionBody.safeParse(req.body);
   if (!parsed.success) {
@@ -140,9 +141,9 @@ router.post("/transactions", requireAuth, async (req, res): Promise<void> => {
 
   const [tx] = await db.insert(transactionsTable).values({ ...parsed.data, userId, amount: String(parsed.data.amount), date: toDateStr(parsed.data.date)! }).returning();
   res.status(201).json({ ...tx, amount: parseFloat(tx.amount), clientName: null });
-});
+}));
 
-router.patch("/transactions/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/transactions/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateTransactionParams.safeParse(req.params);
   if (!params.success) {
@@ -166,9 +167,9 @@ router.patch("/transactions/:id", requireAuth, async (req, res): Promise<void> =
     return;
   }
   res.json({ ...tx, amount: parseFloat(tx.amount), clientName: null });
-});
+}));
 
-router.delete("/transactions/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/transactions/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteTransactionParams.safeParse(req.params);
   if (!params.success) {
@@ -186,6 +187,6 @@ router.delete("/transactions/:id", requireAuth, async (req, res): Promise<void> 
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

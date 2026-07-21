@@ -9,16 +9,17 @@ import {
   DeleteClientParams,
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/clients", requireAuth, async (req, res): Promise<void> => {
+router.get("/clients", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const clients = await db.select().from(clientsTable).where(eq(clientsTable.userId, userId)).orderBy(clientsTable.createdAt);
   res.json(clients.map((c) => ({ ...c, totalRevenue: parseFloat(c.totalRevenue) })));
-});
+}));
 
-router.post("/clients", requireAuth, async (req, res): Promise<void> => {
+router.post("/clients", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateClientBody.safeParse(req.body);
   if (!parsed.success) {
@@ -28,9 +29,9 @@ router.post("/clients", requireAuth, async (req, res): Promise<void> => {
 
   const [client] = await db.insert(clientsTable).values({ ...parsed.data, userId }).returning();
   res.status(201).json({ ...client, totalRevenue: parseFloat(client.totalRevenue) });
-});
+}));
 
-router.get("/clients/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/clients/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetClientParams.safeParse(req.params);
   if (!params.success) {
@@ -46,9 +47,9 @@ router.get("/clients/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json({ ...client, totalRevenue: parseFloat(client.totalRevenue) });
-});
+}));
 
-router.patch("/clients/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/clients/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateClientParams.safeParse(req.params);
   if (!params.success) {
@@ -61,9 +62,14 @@ router.patch("/clients/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+
   const [client] = await db
     .update(clientsTable)
-    .set(parsed.data)
+    .set(updates)
     .where(and(eq(clientsTable.id, params.data.id), eq(clientsTable.userId, userId)))
     .returning();
 
@@ -72,9 +78,9 @@ router.patch("/clients/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json({ ...client, totalRevenue: parseFloat(client.totalRevenue) });
-});
+}));
 
-router.delete("/clients/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/clients/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteClientParams.safeParse(req.params);
   if (!params.success) {
@@ -92,6 +98,6 @@ router.delete("/clients/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

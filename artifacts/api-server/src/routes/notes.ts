@@ -9,17 +9,18 @@ import {
   DeleteNoteParams,
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router: IRouter = Router();
 
-router.get("/notes", requireAuth, async (req, res): Promise<void> => {
+router.get("/notes", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const notes = await db.select().from(notesTable).where(eq(notesTable.userId, userId))
     .orderBy(notesTable.isPinned, notesTable.updatedAt);
   res.json(notes);
-});
+}));
 
-router.post("/notes", requireAuth, async (req, res): Promise<void> => {
+router.post("/notes", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const parsed = CreateNoteBody.safeParse(req.body);
   if (!parsed.success) {
@@ -27,11 +28,15 @@ router.post("/notes", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const [note] = await db.insert(notesTable).values({ ...parsed.data, userId, tags: parsed.data.tags ?? [] }).returning();
+  const [note] = await db.insert(notesTable).values({
+    ...parsed.data,
+    userId,
+    tags: parsed.data.tags ?? [],
+  }).returning();
   res.status(201).json(note);
-});
+}));
 
-router.get("/notes/:id", requireAuth, async (req, res): Promise<void> => {
+router.get("/notes/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = GetNoteParams.safeParse(req.params);
   if (!params.success) {
@@ -47,9 +52,9 @@ router.get("/notes/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(note);
-});
+}));
 
-router.patch("/notes/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/notes/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = UpdateNoteParams.safeParse(req.params);
   if (!params.success) {
@@ -62,9 +67,15 @@ router.patch("/notes/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  const updates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed.data)) {
+    if (v !== undefined) updates[k] = v;
+  }
+  updates.updatedAt = new Date();
+
   const [note] = await db
     .update(notesTable)
-    .set({ ...parsed.data, updatedAt: new Date() })
+    .set(updates)
     .where(and(eq(notesTable.id, params.data.id), eq(notesTable.userId, userId)))
     .returning();
 
@@ -73,9 +84,9 @@ router.patch("/notes/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.json(note);
-});
+}));
 
-router.delete("/notes/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/notes/:id", requireAuth, asyncHandler(async (req, res) => {
   const { userId } = req as AuthRequest;
   const params = DeleteNoteParams.safeParse(req.params);
   if (!params.success) {
@@ -93,6 +104,6 @@ router.delete("/notes/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   res.sendStatus(204);
-});
+}));
 
 export default router;

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { motion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Switch } from "@/components/ui/switch";
@@ -10,17 +10,31 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ExternalLink, ShieldCheck, Sun, Moon } from "lucide-react";
-import { useUser, useClerk } from "@clerk/react";
+import { useUser } from "@clerk/react";
 import { useTheme } from "@/lib/theme";
 
 export default function Settings() {
   const { data: profile } = useGetProfile();
   const { user } = useUser();
-  const { openUserProfile } = useClerk();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const updateProfile = useUpdateProfile();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { theme, toggleTheme, isDark } = useTheme();
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    try {
+      await user.setProfileImage({ file });
+      queryClient.invalidateQueries({ queryKey: getGetProfileQueryKey() });
+      toast({ title: "Avatar updated" });
+    } catch {
+      toast({ title: "Failed to update avatar", variant: "destructive" });
+    }
+    // Reset so the same file can be picked again
+    e.target.value = "";
+  };
 
   const handleSaveProfile = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -69,16 +83,23 @@ export default function Settings() {
                       <AvatarFallback className="bg-[#F7F7F7] text-gray-600 text-2xl font-bold">{profile?.name?.charAt(0) || 'U'}</AvatarFallback>
                     </Avatar>
                     <div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleAvatarChange}
+                      />
                       <motion.button
                         whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                         whileTap={{ scale: 0.98 }}
                         type="button"
-                        onClick={() => openUserProfile()}
+                        onClick={() => fileInputRef.current?.click()}
                         className="bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/10 text-gray-700 dark:text-white rounded-xl px-4 py-2 text-[13px] font-semibold mb-2 block cursor-pointer"
                       >
                         Change Avatar
                       </motion.button>
-                      <p className="text-[11px] text-gray-400">Update photo, name & security.</p>
+                      <p className="text-[11px] text-gray-400">JPG, PNG or GIF — max 10 MB.</p>
                     </div>
                   </div>
 

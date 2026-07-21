@@ -50,7 +50,6 @@ export default function Projects() {
       ...data,
       dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined
     };
-
     createProject.mutate({ data: submitData }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
@@ -66,7 +65,7 @@ export default function Projects() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Workspace</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Projects</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111] dark:text-white" style={{ letterSpacing: "-0.4px" }}>Projects</h1>
           </div>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -79,9 +78,7 @@ export default function Projects() {
               </motion.button>
             </SheetTrigger>
             <SheetContent className="sm:max-w-md overflow-y-auto">
-              <SheetHeader className="mb-6">
-                <SheetTitle>Create New Project</SheetTitle>
-              </SheetHeader>
+              <SheetHeader className="mb-6"><SheetTitle>Create New Project</SheetTitle></SheetHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                   <FormField control={form.control} name="name" render={({ field }) => (
@@ -135,7 +132,7 @@ export default function Projects() {
         </div>
 
         {isLoading ? (
-          <div className="bg-white rounded-2xl h-64 animate-pulse border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)]" />
+          <div className="rounded-2xl h-64 animate-pulse dark:bg-white/5 bg-gray-100 border border-[#E5E7EB] dark:border-white/[0.07]" />
         ) : projects?.length === 0 ? (
           <EmptyState
             icon={FolderKanban}
@@ -145,10 +142,10 @@ export default function Projects() {
             onAction={() => setOpen(true)}
           />
         ) : (
-          <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+          <div className="bg-white dark:bg-[#161616] rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                <thead className="bg-[#FAFAFA] dark:bg-white/[0.03] border-b border-[#F3F4F6] dark:border-white/[0.06]">
                   <tr>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Project Name</th>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Status</th>
@@ -160,31 +157,25 @@ export default function Projects() {
                 </thead>
                 <tbody>
                   {projects?.map(project => (
-                    <tr key={project.id} className="hover:bg-[#FAFAFA] transition-colors group border-b border-[#F3F4F6]">
+                    <tr key={project.id} className="hover:bg-[#FAFAFA] dark:hover:bg-white/[0.04] transition-colors group border-b border-[#F3F4F6] dark:border-white/[0.06]">
                       <td className="px-5 py-3.5">
-                        <Link href={`/dashboard/projects/${project.id}`} className="text-[13px] font-semibold text-[#111] hover:underline block">
+                        <Link href={`/dashboard/projects/${project.id}`} className="text-[13px] font-semibold text-[#111] dark:text-white hover:underline block">
                           {project.name}
                         </Link>
                         <span className="text-[11px] block mt-0.5 truncate max-w-[200px] text-gray-400">{project.description || "No description"}</span>
                       </td>
-                      <td className="px-5 py-3.5">
-                        <StatusBadge value={project.status} />
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <StatusBadge value={project.priority} />
-                      </td>
+                      <td className="px-5 py-3.5"><StatusBadge value={project.status} /></td>
+                      <td className="px-5 py-3.5"><StatusBadge value={project.priority} /></td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <Progress value={project.progress || 0} className="h-1.5 flex-1" />
-                          <span className="text-[13px] text-gray-700 font-medium w-8 text-right">{project.progress || 0}%</span>
+                          <span className="text-[13px] text-gray-400 dark:text-gray-500 font-medium w-8 text-right">{project.progress || 0}%</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-700">
-                        {fmtDate(project.dueDate)}
-                      </td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(project.dueDate)}</td>
                       <td className="px-5 py-3.5 text-right">
                         <button
-                          className="p-2 text-gray-400 hover:text-gray-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                           title="Open project"
                           onClick={() => window.location.href = `/dashboard/projects/${project.id}`}
                         >

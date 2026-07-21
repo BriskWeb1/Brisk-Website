@@ -35,7 +35,6 @@ export default function Tasks() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<any>(null);
-
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
 
@@ -64,24 +63,14 @@ export default function Tasks() {
   };
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    const payload = {
-      ...data,
-      dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined
-    };
-
+    const payload = { ...data, dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined };
     if (editingTask) {
       updateTask.mutate({ id: editingTask.id, data: payload }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListTasksQueryKey() });
-          setOpen(false);
-        }
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListTasksQueryKey() }); setOpen(false); }
       });
     } else {
       createTask.mutate({ data: payload }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListTasksQueryKey() });
-          setOpen(false);
-        }
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListTasksQueryKey() }); setOpen(false); }
       });
     }
   };
@@ -112,11 +101,11 @@ export default function Tasks() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Workspace</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Tasks</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111] dark:text-white" style={{ letterSpacing: "-0.4px" }}>Tasks</h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[140px] bg-white border-[#E5E7EB] rounded-xl text-[13px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="w-[140px] bg-white dark:bg-white/5 border-[#E5E7EB] dark:border-white/10 rounded-xl text-[13px]"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="todo">To Do</SelectItem>
@@ -126,7 +115,7 @@ export default function Tasks() {
               </SelectContent>
             </Select>
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-[140px] bg-white border-[#E5E7EB] rounded-xl text-[13px]"><SelectValue placeholder="Priority" /></SelectTrigger>
+              <SelectTrigger className="w-[140px] bg-white dark:bg-white/5 border-[#E5E7EB] dark:border-white/10 rounded-xl text-[13px]"><SelectValue placeholder="Priority" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Priorities</SelectItem>
                 <SelectItem value="low">Low</SelectItem>
@@ -146,9 +135,7 @@ export default function Tasks() {
                 </motion.button>
               </SheetTrigger>
               <SheetContent className="sm:max-w-md overflow-y-auto">
-                <SheetHeader className="mb-6">
-                  <SheetTitle>{editingTask ? "Edit Task" : "Create Task"}</SheetTitle>
-                </SheetHeader>
+                <SheetHeader className="mb-6"><SheetTitle>{editingTask ? "Edit Task" : "Create Task"}</SheetTitle></SheetHeader>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                     <FormField control={form.control} name="title" render={({ field }) => (
@@ -204,9 +191,9 @@ export default function Tasks() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
+        <div className="bg-white dark:bg-[#161616] rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
           {isLoading ? (
-            <div className="h-full w-full animate-pulse bg-[#FAFAFA]" />
+            <div className="h-full w-full animate-pulse bg-[#FAFAFA] dark:bg-white/[0.03]" />
           ) : filteredTasks.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
@@ -218,7 +205,7 @@ export default function Tasks() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                <thead className="bg-[#FAFAFA] dark:bg-white/[0.03] border-b border-[#F3F4F6] dark:border-white/[0.06]">
                   <tr>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 w-8"></th>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Title</th>
@@ -233,7 +220,7 @@ export default function Tasks() {
                   {filteredTasks.map(task => (
                     <tr
                       key={task.id}
-                      className="hover:bg-[#FAFAFA] transition-colors group cursor-pointer border-b border-[#F3F4F6]"
+                      className="hover:bg-[#FAFAFA] dark:hover:bg-white/[0.04] transition-colors group cursor-pointer border-b border-[#F3F4F6] dark:border-white/[0.06]"
                       onClick={(e) => {
                         if (!(e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.dropdown-trigger')) {
                           openEdit(task);
@@ -249,7 +236,7 @@ export default function Tasks() {
                           onClick={(e) => e.stopPropagation()}
                         />
                       </td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-700 font-medium">
+                      <td className="px-5 py-3.5 text-[13px] text-gray-700 dark:text-gray-300 font-medium">
                         <span className={task.status === 'done' ? 'line-through text-gray-400' : ''}>{task.title}</span>
                       </td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">{task.projectName || '—'}</td>
@@ -269,14 +256,12 @@ export default function Tasks() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-400">
-                        {fmtDate(task.dueDate)}
-                      </td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(task.dueDate)}</td>
                       <td className="px-5 py-3.5 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <button
-                              className="p-2 text-gray-400 hover:text-gray-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus:outline-none"
+                              className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus:outline-none"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <MoreHorizontal className="w-4 h-4" />

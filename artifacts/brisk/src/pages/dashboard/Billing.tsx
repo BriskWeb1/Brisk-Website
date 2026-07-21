@@ -5,7 +5,7 @@ import { useGetProfile } from "@workspace/api-client-react";
 import { Check, Zap, ExternalLink, Loader2, CreditCard, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
+import { useTheme } from "@/lib/theme";
 
 const STARTER_FEATURES = [
   "Up to 5 projects",
@@ -43,6 +43,7 @@ async function apiFetch(path: string, options?: RequestInit) {
 }
 
 export default function Billing() {
+  const { isDark } = useTheme();
   const { data: profile } = useGetProfile();
   const [isYearly, setIsYearly] = useState(true);
   const [prices, setPrices] = useState<any[]>([]);
@@ -50,9 +51,7 @@ export default function Billing() {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
   const { toast } = useToast();
-  const [location] = useLocation();
 
-  // Parse success/cancel from URL
   const urlParams = new URLSearchParams(window.location.search);
   const checkoutSuccess = urlParams.get("success") === "1";
   const checkoutCanceled = urlParams.get("canceled") === "1";
@@ -66,11 +65,8 @@ export default function Billing() {
 
   const isPro = profile?.plan === "professional";
 
-  // Find price IDs from Stripe products
   const findPriceId = (productName: string, interval: "month" | "year") => {
-    const product = prices.find(p =>
-      p.name?.toLowerCase().includes(productName.toLowerCase())
-    );
+    const product = prices.find(p => p.name?.toLowerCase().includes(productName.toLowerCase()));
     if (!product) return null;
     return product.prices?.find((p: any) => p.recurring?.interval === interval)?.id ?? null;
   };
@@ -78,28 +74,17 @@ export default function Billing() {
   const handleCheckout = async (plan: "starter" | "professional") => {
     const interval = isYearly ? "year" : "month";
     const priceId = findPriceId(plan === "starter" ? "Starter" : "Professional", interval);
-
     if (!priceId) {
-      toast({
-        title: "No price found",
-        description: "Subscription products haven't been set up yet. Please run the seed script.",
-        variant: "destructive",
-      });
+      toast({ title: "No price found", description: "Subscription products haven't been set up yet. Please run the seed script.", variant: "destructive" });
       return;
     }
-
     setCheckoutLoading(plan);
     try {
-      const { url } = await apiFetch("/billing/checkout", {
-        method: "POST",
-        body: JSON.stringify({ priceId }),
-      });
+      const { url } = await apiFetch("/billing/checkout", { method: "POST", body: JSON.stringify({ priceId }) });
       if (url) window.location.href = url;
     } catch (err: any) {
       toast({ title: "Checkout failed", description: err.message, variant: "destructive" });
-    } finally {
-      setCheckoutLoading(null);
-    }
+    } finally { setCheckoutLoading(null); }
   };
 
   const handlePortal = async () => {
@@ -109,10 +94,15 @@ export default function Billing() {
       if (url) window.location.href = url;
     } catch (err: any) {
       toast({ title: "Portal failed", description: err.message, variant: "destructive" });
-    } finally {
-      setPortalLoading(false);
-    }
+    } finally { setPortalLoading(false); }
   };
+
+  const cardBg = isDark ? "#161616" : "#fff";
+  const cardBorder = isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid #E5E7EB";
+  const dividerBorder = isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid #F3F4F6";
+  const headingColor = isDark ? "#F9FAFB" : "#111";
+  const iconBg = isDark ? "rgba(255,255,255,0.06)" : "#F7F7F7";
+  const iconBorderColor = isDark ? "rgba(255,255,255,0.08)" : "#E5E7EB";
 
   return (
     <DashboardLayout>
@@ -122,7 +112,7 @@ export default function Billing() {
         <div className="flex items-center justify-between mb-5">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Plan & Billing</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Billing</h1>
+            <h1 className="text-xl font-extrabold tracking-tight" style={{ letterSpacing: "-0.4px", color: headingColor }}>Billing</h1>
           </div>
           {isPro && (
             <motion.button
@@ -130,7 +120,8 @@ export default function Billing() {
               whileTap={{ scale: 0.97 }}
               onClick={handlePortal}
               disabled={portalLoading}
-              className="inline-flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-xl px-4 py-2 text-[13px] font-semibold text-gray-700 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold disabled:opacity-50"
+              style={{ background: cardBg, border: cardBorder, color: isDark ? "#D1D5DB" : "#374151" }}
             >
               {portalLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ExternalLink className="w-4 h-4" />}
               Manage Subscription
@@ -143,10 +134,10 @@ export default function Billing() {
           {checkoutSuccess && (
             <motion.div
               initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              className="flex items-center gap-3 bg-emerald-50 border border-emerald-100 rounded-2xl px-5 py-4 mb-5"
+              className="flex items-center gap-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40 rounded-2xl px-5 py-4 mb-5"
             >
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              <p className="text-[13px] font-semibold text-emerald-700">
+              <p className="text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
                 Subscription activated! Your plan has been upgraded. Welcome to Professional.
               </p>
             </motion.div>
@@ -154,9 +145,9 @@ export default function Billing() {
           {checkoutCanceled && (
             <motion.div
               initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              className="flex items-center gap-3 bg-amber-50 border border-amber-100 rounded-2xl px-5 py-4 mb-5"
+              className="flex items-center gap-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-800/40 rounded-2xl px-5 py-4 mb-5"
             >
-              <p className="text-[13px] font-semibold text-amber-700">Checkout was canceled. No charge was made.</p>
+              <p className="text-[13px] font-semibold text-amber-700 dark:text-amber-400">Checkout was canceled. No charge was made.</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -165,39 +156,38 @@ export default function Billing() {
         <motion.div
           whileHover={{ y: -2 }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden mb-6"
+          className="rounded-2xl overflow-hidden mb-6"
+          style={{ background: cardBg, border: cardBorder, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}
         >
-          <div className="flex items-center gap-4 px-5 py-4 border-b border-[#F3F4F6]">
-            <div className="w-9 h-9 rounded-xl bg-[#F7F7F7] border border-[#E5E7EB] flex items-center justify-center">
-              <CreditCard className="w-4 h-4 text-gray-500" />
+          <div className="flex items-center gap-4 px-5 py-4" style={{ borderBottom: dividerBorder }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: iconBg, border: `1px solid ${iconBorderColor}` }}>
+              <CreditCard className="w-4 h-4 text-gray-500 dark:text-gray-400" />
             </div>
             <div>
-              <h2 className="text-[13px] font-bold text-[#111]">Current Plan</h2>
+              <h2 className="text-[13px] font-bold" style={{ color: headingColor }}>Current Plan</h2>
               <p className="text-[11px] text-gray-400">Your active subscription tier</p>
             </div>
           </div>
           <div className="px-5 py-5 flex items-center gap-4">
             <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-bold ${
-              isPro ? "bg-[#111] text-white" : "bg-[#F7F7F7] border border-[#E5E7EB] text-gray-600"
-            }`}>
+              isPro ? "bg-[#111] dark:bg-white text-white dark:text-[#111]" : "text-gray-600 dark:text-gray-300"
+            }`} style={!isPro ? { background: iconBg, border: `1px solid ${iconBorderColor}` } : {}}>
               {isPro && <Zap className="w-3.5 h-3.5" />}
               {isPro ? "Professional" : "Starter"}
             </div>
-            {isPro ? (
-              <p className="text-[13px] text-gray-400">You have access to all Professional features.</p>
-            ) : (
-              <p className="text-[13px] text-gray-400">Upgrade to unlock unlimited projects, advanced analytics, and more.</p>
-            )}
+            <p className="text-[13px] text-gray-400">
+              {isPro ? "You have access to all Professional features." : "Upgrade to unlock unlimited projects, advanced analytics, and more."}
+            </p>
           </div>
         </motion.div>
 
         {/* Billing toggle */}
         <div className="flex items-center gap-4 mb-6">
-          <span className={`text-[13px] font-medium ${!isYearly ? "text-[#111]" : "text-gray-400"}`}>Monthly</span>
+          <span className={`text-[13px] font-medium ${!isYearly ? "dark:text-white text-[#111]" : "text-gray-400"}`}>Monthly</span>
           <Switch checked={isYearly} onCheckedChange={setIsYearly} />
-          <span className={`text-[13px] font-medium flex items-center gap-2 ${isYearly ? "text-[#111]" : "text-gray-400"}`}>
+          <span className={`text-[13px] font-medium flex items-center gap-2 ${isYearly ? "dark:text-white text-[#111]" : "text-gray-400"}`}>
             Yearly
-            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40 px-2 py-0.5 rounded-full">
               Save 25%
             </span>
           </span>
@@ -208,29 +198,32 @@ export default function Billing() {
 
           {/* Starter */}
           <motion.div
-            whileHover={{ y: -4, boxShadow: "0 12px 32px rgba(0,0,0,0.08)" }}
+            whileHover={{ y: -4, boxShadow: isDark ? "0 12px 32px rgba(0,0,0,0.5)" : "0 12px 32px rgba(0,0,0,0.08)" }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className={`bg-white rounded-3xl border p-7 relative ${
-              !isPro ? "border-[#111] ring-1 ring-[#111]" : "border-[#E5E7EB]"
-            }`}
+            className="rounded-3xl p-7 relative"
+            style={{
+              background: cardBg,
+              border: !isPro ? (isDark ? "2px solid rgba(255,255,255,0.3)" : "2px solid #111") : cardBorder,
+              boxShadow: !isPro ? (isDark ? "0 0 0 1px rgba(255,255,255,0.1)" : "0 0 0 1px #111") : undefined,
+            }}
           >
             {!isPro && (
-              <div className="absolute top-5 right-5 text-[10px] font-bold bg-[#111] text-white px-2.5 py-1 rounded-full">
+              <div className="absolute top-5 right-5 text-[10px] font-bold px-2.5 py-1 rounded-full" style={{ background: isDark ? "rgba(255,255,255,0.1)" : "#111", color: isDark ? "#F9FAFB" : "#fff" }}>
                 Current Plan
               </div>
             )}
-            <h3 className="text-lg font-extrabold text-[#111] mb-1">Starter</h3>
+            <h3 className="text-lg font-extrabold mb-1" style={{ color: headingColor }}>Starter</h3>
             <p className="text-[12px] text-gray-400 mb-5">For individuals and freelancers.</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold text-[#111]">${isYearly ? 9 : 12}</span>
+              <span className="text-4xl font-extrabold" style={{ color: headingColor }}>${isYearly ? 9 : 12}</span>
               <span className="text-gray-400 text-sm">/mo</span>
               {isYearly && <p className="text-[11px] text-gray-400 mt-1">Billed as ${isYearly ? 108 : 144}/yr</p>}
             </div>
             <ul className="space-y-2.5 mb-7">
               {STARTER_FEATURES.map((f, i) => (
-                <li key={i} className="flex items-center gap-2.5 text-[13px] text-gray-600">
-                  <div className="w-4 h-4 rounded-full bg-[#F7F7F7] border border-[#E5E7EB] flex items-center justify-center shrink-0">
-                    <Check className="w-2.5 h-2.5 text-gray-500" />
+                <li key={i} className="flex items-center gap-2.5 text-[13px] text-gray-500 dark:text-gray-400">
+                  <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ background: iconBg, border: `1px solid ${iconBorderColor}` }}>
+                    <Check className="w-2.5 h-2.5 text-gray-500 dark:text-gray-400" />
                   </div>
                   {f}
                 </li>
@@ -241,19 +234,17 @@ export default function Billing() {
                 — Downgrade not supported
               </div>
             ) : (
-              <div className="h-11 flex items-center justify-center rounded-2xl bg-[#F7F7F7] border border-[#E5E7EB] text-[13px] font-bold text-gray-500">
+              <div className="h-11 flex items-center justify-center rounded-2xl text-[13px] font-bold text-gray-500 dark:text-gray-400" style={{ background: iconBg, border: `1px solid ${iconBorderColor}` }}>
                 Your current plan
               </div>
             )}
           </motion.div>
 
-          {/* Professional */}
+          {/* Professional — always dark card */}
           <motion.div
-            whileHover={{ y: -4, boxShadow: "0 20px 48px rgba(0,0,0,0.15)" }}
+            whileHover={{ y: -4, boxShadow: "0 20px 48px rgba(0,0,0,0.3)" }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className={`rounded-3xl p-7 relative overflow-hidden ${
-              isPro ? "bg-[#111] text-white" : "bg-[#111] text-white"
-            }`}
+            className="rounded-3xl p-7 relative overflow-hidden bg-[#111] text-white"
           >
             {isPro && (
               <div className="absolute top-5 right-5 text-[10px] font-bold bg-white/20 border border-white/10 text-white px-2.5 py-1 rounded-full flex items-center gap-1">
@@ -297,11 +288,7 @@ export default function Billing() {
                 disabled={checkoutLoading === "professional" || loadingPrices}
                 className="w-full h-11 rounded-2xl bg-white text-[#111] text-[13px] font-bold flex items-center justify-center gap-2 disabled:opacity-70"
               >
-                {checkoutLoading === "professional" ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Zap className="w-4 h-4" />
-                )}
+                {checkoutLoading === "professional" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                 Upgrade to Professional
               </motion.button>
             )}

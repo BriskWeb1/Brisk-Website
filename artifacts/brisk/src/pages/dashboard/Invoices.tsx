@@ -15,7 +15,7 @@ import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListInvoicesQueryKey } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { fmtDate, toDateInputValue } from "@/lib/dateUtils";
+import { fmtDate } from "@/lib/dateUtils";
 import { EmptyState } from "@/components/EmptyState";
 
 const formSchema = z.object({
@@ -39,9 +39,7 @@ export default function Invoices() {
     defaultValues: { clientId: "", amount: 0, status: "draft", issuedDate: new Date().toISOString().split('T')[0], dueDate: "", description: "" }
   });
 
-  useEffect(() => {
-    if (!open) form.reset();
-  }, [open, form]);
+  useEffect(() => { if (!open) form.reset(); }, [open, form]);
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     const payload = {
@@ -51,12 +49,8 @@ export default function Invoices() {
       dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
       invoiceNumber: `INV-${Date.now().toString().slice(-6)}`
     };
-
     createInvoice.mutate({ data: payload }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey() });
-        setOpen(false);
-      }
+      onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey() }); setOpen(false); }
     });
   };
 
@@ -68,7 +62,7 @@ export default function Invoices() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Billing</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Invoices</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111] dark:text-white" style={{ letterSpacing: "-0.4px" }}>Invoices</h1>
           </div>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -81,9 +75,7 @@ export default function Invoices() {
               </motion.button>
             </SheetTrigger>
             <SheetContent className="sm:max-w-md overflow-y-auto">
-              <SheetHeader className="mb-6">
-                <SheetTitle>Create New Invoice</SheetTitle>
-              </SheetHeader>
+              <SheetHeader className="mb-6"><SheetTitle>Create New Invoice</SheetTitle></SheetHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                   <FormField control={form.control} name="clientId" render={({ field }) => (
@@ -139,21 +131,15 @@ export default function Invoices() {
           </Sheet>
         </div>
 
-        <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
+        <div className="bg-white dark:bg-[#161616] rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
           {isLoading ? (
-            <div className="h-full w-full animate-pulse bg-[#FAFAFA]" />
+            <div className="h-full w-full animate-pulse bg-[#FAFAFA] dark:bg-white/[0.03]" />
           ) : !invoices || invoices.length === 0 ? (
-            <EmptyState
-              icon={FileSpreadsheet}
-              title="No invoices yet"
-              description="Create your first invoice to bill clients and get paid faster."
-              action="Create Invoice"
-              onAction={() => setOpen(true)}
-            />
+            <EmptyState icon={FileSpreadsheet} title="No invoices yet" description="Create your first invoice to bill clients and get paid faster." action="Create Invoice" onAction={() => setOpen(true)} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                <thead className="bg-[#FAFAFA] dark:bg-white/[0.03] border-b border-[#F3F4F6] dark:border-white/[0.06]">
                   <tr>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Invoice Number</th>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Client</th>
@@ -166,39 +152,27 @@ export default function Invoices() {
                 </thead>
                 <tbody>
                   {invoices.map(inv => (
-                    <tr key={inv.id} className="hover:bg-[#FAFAFA] transition-colors group border-b border-[#F3F4F6]">
-                      <td className="px-5 py-3.5 text-[13px] font-bold text-[#111]">{inv.invoiceNumber}</td>
+                    <tr key={inv.id} className="hover:bg-[#FAFAFA] dark:hover:bg-white/[0.04] transition-colors group border-b border-[#F3F4F6] dark:border-white/[0.06]">
+                      <td className="px-5 py-3.5 text-[13px] font-bold text-[#111] dark:text-white">{inv.invoiceNumber}</td>
                       <td className="px-5 py-3.5 text-[13px] font-medium text-gray-400">{inv.clientName || '—'}</td>
-                      <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700">{formatCurrency(inv.amount)}</td>
-                      <td className="px-5 py-3.5">
-                        <StatusBadge value={inv.status} />
-                      </td>
+                      <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700 dark:text-gray-200">{formatCurrency(inv.amount)}</td>
+                      <td className="px-5 py-3.5"><StatusBadge value={inv.status} /></td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(inv.issuedDate)}</td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(inv.dueDate)}</td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
-                            className="p-2 text-gray-400 hover:text-gray-700 hover:bg-[#FAFAFA] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB] cursor-pointer"
+                            className="p-2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-[#FAFAFA] dark:hover:bg-white/[0.06] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB] dark:hover:border-white/10 cursor-pointer"
                             title="Download invoice"
                             onClick={() => {
-                              const lines = [
-                                `Invoice: ${inv.invoiceNumber}`,
-                                `Client: ${inv.clientName || '—'}`,
-                                `Amount: ${inv.amount}`,
-                                `Status: ${inv.status}`,
-                                `Issued: ${new Date(inv.issuedDate).toLocaleDateString()}`,
-                                `Due: ${inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '—'}`,
-                              ].join('\n');
-                              const a = Object.assign(document.createElement('a'), {
-                                href: URL.createObjectURL(new Blob([lines], { type: 'text/plain' })),
-                                download: `${inv.invoiceNumber}.txt`,
-                              });
+                              const lines = [`Invoice: ${inv.invoiceNumber}`, `Client: ${inv.clientName || '—'}`, `Amount: ${inv.amount}`, `Status: ${inv.status}`, `Issued: ${new Date(inv.issuedDate).toLocaleDateString()}`, `Due: ${inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '—'}`].join('\n');
+                              const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([lines], { type: 'text/plain' })), download: `${inv.invoiceNumber}.txt` });
                               a.click();
                             }}
                           >
                             <Download className="w-4 h-4" />
                           </button>
-                          <button className="p-2 text-gray-400 hover:text-gray-700 hover:bg-[#FAFAFA] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB] cursor-pointer" title="More options">
+                          <button className="p-2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-[#FAFAFA] dark:hover:bg-white/[0.06] rounded-lg transition-colors border border-transparent hover:border-[#E5E7EB] dark:hover:border-white/10 cursor-pointer" title="More options">
                             <MoreHorizontal className="w-4 h-4" />
                           </button>
                         </div>

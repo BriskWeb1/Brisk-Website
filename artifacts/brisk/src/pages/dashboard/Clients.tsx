@@ -32,7 +32,6 @@ export default function Clients() {
   const updateClient = useUpdateClient();
   const deleteClient = useDeleteClient();
   const queryClient = useQueryClient();
-
   const [open, setOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<any>(null);
 
@@ -50,40 +49,25 @@ export default function Clients() {
 
   const openEdit = (client: any) => {
     setEditingClient(client);
-    form.reset({
-      name: client.name,
-      email: client.email || "",
-      phone: client.phone || "",
-      company: client.company || "",
-      website: client.website || "",
-      status: client.status as any,
-    });
+    form.reset({ name: client.name, email: client.email || "", phone: client.phone || "", company: client.company || "", website: client.website || "", status: client.status as any });
     setOpen(true);
   };
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     if (editingClient) {
       updateClient.mutate({ id: editingClient.id, data }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListClientsQueryKey() });
-          setOpen(false);
-        }
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListClientsQueryKey() }); setOpen(false); }
       });
     } else {
       createClient.mutate({ data }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListClientsQueryKey() });
-          setOpen(false);
-        }
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListClientsQueryKey() }); setOpen(false); }
       });
     }
   };
 
   const handleDelete = (id: number) => {
     if (confirm("Delete this client? This cannot be undone.")) {
-      deleteClient.mutate({ id }, {
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: getListClientsQueryKey() })
-      });
+      deleteClient.mutate({ id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListClientsQueryKey() }) });
     }
   };
 
@@ -95,7 +79,7 @@ export default function Clients() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">CRM</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Clients</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111] dark:text-white" style={{ letterSpacing: "-0.4px" }}>Clients</h1>
           </div>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -108,9 +92,7 @@ export default function Clients() {
               </motion.button>
             </SheetTrigger>
             <SheetContent className="sm:max-w-md overflow-y-auto">
-              <SheetHeader className="mb-6">
-                <SheetTitle>{editingClient ? "Edit Client" : "Add Client"}</SheetTitle>
-              </SheetHeader>
+              <SheetHeader className="mb-6"><SheetTitle>{editingClient ? "Edit Client" : "Add Client"}</SheetTitle></SheetHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                   <FormField control={form.control} name="name" render={({ field }) => (
@@ -160,21 +142,15 @@ export default function Clients() {
           </Sheet>
         </div>
 
-        <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
+        <div className="bg-white dark:bg-[#161616] rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
           {isLoading ? (
-            <div className="h-full w-full animate-pulse bg-gray-50" />
+            <div className="h-full w-full animate-pulse bg-gray-50 dark:bg-white/[0.03]" />
           ) : !clients || clients.length === 0 ? (
-            <EmptyState
-              icon={Briefcase}
-              title="No clients yet"
-              description="Add your first client to start managing relationships and revenue."
-              action="Add Client"
-              onAction={() => setOpen(true)}
-            />
+            <EmptyState icon={Briefcase} title="No clients yet" description="Add your first client to start managing relationships and revenue." action="Add Client" onAction={() => setOpen(true)} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                <thead className="bg-[#FAFAFA] dark:bg-white/[0.03] border-b border-[#F3F4F6] dark:border-white/[0.06]">
                   <tr>
                     <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3 w-[300px]">Client</th>
                     <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3">Contact Details</th>
@@ -185,15 +161,15 @@ export default function Clients() {
                 </thead>
                 <tbody>
                   {clients.map((client) => (
-                    <tr key={client.id} className="hover:bg-[#FAFAFA] transition-colors group border-b border-[#F3F4F6]">
+                    <tr key={client.id} className="hover:bg-[#FAFAFA] dark:hover:bg-white/[0.04] transition-colors group border-b border-[#F3F4F6] dark:border-white/[0.06]">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <Avatar className="w-10 h-10 border border-[#E5E7EB]">
+                          <Avatar className="w-10 h-10 border border-[#E5E7EB] dark:border-white/10">
                             <AvatarImage src={client.avatarUrl || ''} />
-                            <AvatarFallback className="bg-gray-100 text-gray-600 font-semibold text-sm">{client.name.charAt(0)}</AvatarFallback>
+                            <AvatarFallback className="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400 font-semibold text-sm">{client.name.charAt(0)}</AvatarFallback>
                           </Avatar>
                           <div>
-                            <div className="text-[13px] font-bold text-gray-700">{client.name}</div>
+                            <div className="text-[13px] font-bold text-gray-700 dark:text-gray-200">{client.name}</div>
                             <div className="text-[11px] mt-0.5 text-gray-400">{client.company || 'Independent'}</div>
                           </div>
                         </div>
@@ -203,7 +179,7 @@ export default function Clients() {
                           {client.email && (
                             <div className="flex items-center gap-2 text-gray-400">
                               <Mail className="w-3.5 h-3.5 shrink-0" />
-                              <a href={`mailto:${client.email}`} className="text-[13px] truncate max-w-[200px] hover:text-gray-700 hover:underline">{client.email}</a>
+                              <a href={`mailto:${client.email}`} className="text-[13px] truncate max-w-[200px] hover:text-gray-700 dark:hover:text-gray-200 hover:underline">{client.email}</a>
                             </div>
                           )}
                           {client.phone && (
@@ -215,7 +191,7 @@ export default function Clients() {
                           {client.website && (
                             <div className="flex items-center gap-2 text-gray-400">
                               <Globe className="w-3.5 h-3.5 shrink-0" />
-                              <a href={client.website.startsWith('http') ? client.website : `https://${client.website}`} target="_blank" rel="noreferrer" className="text-[13px] truncate max-w-[200px] hover:text-gray-700 hover:underline">
+                              <a href={client.website.startsWith('http') ? client.website : `https://${client.website}`} target="_blank" rel="noreferrer" className="text-[13px] truncate max-w-[200px] hover:text-gray-700 dark:hover:text-gray-200 hover:underline">
                                 {client.website.replace(/^https?:\/\//, '')}
                               </a>
                             </div>
@@ -224,9 +200,7 @@ export default function Clients() {
                         </div>
                       </td>
                       <td className="px-5 py-3.5"><StatusBadge value={client.status} /></td>
-                      <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700">
-                        {formatCurrency(client.totalRevenue || 0)}
-                      </td>
+                      <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700 dark:text-gray-200">{formatCurrency(client.totalRevenue || 0)}</td>
                       <td className="px-5 py-3.5 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

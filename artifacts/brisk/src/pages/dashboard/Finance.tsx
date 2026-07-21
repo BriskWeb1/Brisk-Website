@@ -16,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getListTransactionsQueryKey, getGetFinanceSummaryQueryKey } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fmtDate } from "@/lib/dateUtils";
+import { useTheme } from "@/lib/theme";
 
 const formSchema = z.object({
   type: z.enum(["income", "expense"]),
@@ -25,32 +26,27 @@ const formSchema = z.object({
   date: z.string().min(1, "Date is required"),
 });
 
-const CHART_COLORS = ["#111111", "#555555", "#888888", "#AAAAAA", "#CCCCCC", "#EEEEEE"];
-
 const formatCurrency = (val: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(val || 0);
 
 export default function Finance() {
+  const { isDark } = useTheme();
   const { data: summary, isLoading: loadingSummary } = useGetFinanceSummary();
   const { data: transactions, isLoading: loadingTx } = useListTransactions({ limit: 20 });
   const createTransaction = useCreateTransaction();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 
+  const CHART_COLORS = isDark
+    ? ["#E5E7EB", "#9CA3AF", "#6B7280", "#4B5563", "#374151", "#1F2937"]
+    : ["#111111", "#555555", "#888888", "#AAAAAA", "#CCCCCC", "#EEEEEE"];
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      type: "expense",
-      amount: 0,
-      category: "",
-      description: "",
-      date: new Date().toISOString().split("T")[0],
-    },
+    defaultValues: { type: "expense", amount: 0, category: "", description: "", date: new Date().toISOString().split("T")[0] },
   });
 
-  useEffect(() => {
-    if (!open) form.reset();
-  }, [open, form]);
+  useEffect(() => { if (!open) form.reset(); }, [open, form]);
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     createTransaction.mutate(
@@ -65,7 +61,6 @@ export default function Finance() {
     );
   };
 
-  // Merge monthly income + expenses by month name so bar chart is always aligned
   const mergedMonthly = (() => {
     const map = new Map<string, { month: string; income: number; expense: number }>();
     (summary?.monthlyIncome ?? []).forEach((m) => {
@@ -73,31 +68,40 @@ export default function Finance() {
     });
     (summary?.monthlyExpenses ?? []).forEach((m) => {
       const existing = map.get(m.month);
-      if (existing) {
-        existing.expense = Number(m.amount) || 0;
-      } else {
-        map.set(m.month, { month: m.month, income: 0, expense: Number(m.amount) || 0 });
-      }
+      if (existing) { existing.expense = Number(m.amount) || 0; }
+      else { map.set(m.month, { month: m.month, income: 0, expense: Number(m.amount) || 0 }); }
     });
     return Array.from(map.values());
   })();
 
-  // Use server-computed percentage directly (server coerces to Number before dividing)
   const withPct = (summary?.expensesByCategory ?? []).map((c) => ({
     ...c,
     amount: Number(c.amount) || 0,
     computedPct: (c as any).percentage ?? 0,
   }));
 
+  const cardBg = isDark ? "#161616" : "#fff";
+  const cardBorder = isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid #E5E7EB";
+  const dividerBorder = isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid #F3F4F6";
+  const headingColor = isDark ? "#F9FAFB" : "#111";
+  const theadBg = isDark ? "rgba(255,255,255,0.03)" : "#FAFAFA";
+  const rowHoverBg = isDark ? "rgba(255,255,255,0.04)" : "#FAFAFA";
+  const tooltipStyle = {
+    borderRadius: "12px",
+    border: isDark ? "1px solid rgba(255,255,255,0.1)" : "1px solid #E5E7EB",
+    background: isDark ? "#1a1a1a" : "#fff",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+    fontSize: 12,
+    color: isDark ? "#F9FAFB" : "#111",
+  };
+
   if (loadingSummary || loadingTx) {
     return (
       <DashboardLayout>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {[1, 2, 3, 4].map(i => (
-            <StatCard key={i} loading label="" value="" icon={Wallet} />
-          ))}
+          {[1, 2, 3, 4].map(i => <StatCard key={i} loading label="" value="" icon={Wallet} />)}
         </div>
-        <div className="h-[400px] bg-white rounded-2xl animate-pulse border border-[#E5E7EB]" />
+        <div className="h-[400px] rounded-2xl animate-pulse dark:bg-white/5 bg-gray-100 border border-[#E5E7EB] dark:border-white/[0.07]" />
       </DashboardLayout>
     );
   }
@@ -110,7 +114,7 @@ export default function Finance() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Overview</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111] dark:text-white" style={{ letterSpacing: "-0.4px" }}>Finance</h1>
+            <h1 className="text-xl font-extrabold tracking-tight dark:text-white text-[#111]" style={{ letterSpacing: "-0.4px" }}>Finance</h1>
           </div>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -123,9 +127,7 @@ export default function Finance() {
               </motion.button>
             </SheetTrigger>
             <SheetContent className="sm:max-w-md overflow-y-auto">
-              <SheetHeader className="mb-6">
-                <SheetTitle>Add New Transaction</SheetTitle>
-              </SheetHeader>
+              <SheetHeader className="mb-6"><SheetTitle>Add New Transaction</SheetTitle></SheetHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                   <div className="grid grid-cols-2 gap-4">
@@ -156,25 +158,13 @@ export default function Finance() {
                     )} />
                   </div>
                   <FormField control={form.control} name="category" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <FormControl><Input placeholder="E.g. Software, Office, Consulting" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
+                    <FormItem><FormLabel>Category</FormLabel><FormControl><Input placeholder="E.g. Software, Office, Consulting" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="description" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description (optional)</FormLabel>
-                      <FormControl><Input placeholder="Brief details..." {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
+                    <FormItem><FormLabel>Description (optional)</FormLabel><FormControl><Input placeholder="Brief details..." {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="date" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Date</FormLabel>
-                      <FormControl><Input type="date" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
+                    <FormItem><FormLabel>Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <div className="pt-4">
                     <motion.button
@@ -212,13 +202,18 @@ export default function Finance() {
           <motion.div
             whileHover={{ y: -2 }}
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden"
+            className="lg:col-span-2 rounded-2xl overflow-hidden"
+            style={{ background: cardBg, border: cardBorder, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#F3F4F6]">
-              <h2 className="text-[13px] font-bold text-[#111]">Income vs Expenses</h2>
+            <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: dividerBorder }}>
+              <h2 className="text-[13px] font-bold" style={{ color: headingColor }}>Income vs Expenses</h2>
               <div className="flex items-center gap-4 text-[11px] text-gray-400 font-medium">
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#111] inline-block" />Income</span>
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#D1D5DB] inline-block" />Expenses</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: isDark ? "#E5E7EB" : "#111" }} />Income
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: isDark ? "#4B5563" : "#D1D5DB" }} />Expenses
+                </span>
               </div>
             </div>
             <div className="p-5">
@@ -240,12 +235,12 @@ export default function Finance() {
                         tick={{ fill: "#9CA3AF" }}
                       />
                       <Tooltip
-                        cursor={{ fill: "#FAFAFA" }}
-                        contentStyle={{ borderRadius: "12px", border: "1px solid #E5E7EB", boxShadow: "0 4px 12px rgba(0,0,0,0.08)", fontSize: 12 }}
+                        cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "#FAFAFA" }}
+                        contentStyle={tooltipStyle}
                         formatter={(val: number) => [formatCurrency(val)]}
                       />
-                      <Bar dataKey="income" fill="#111111" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                      <Bar dataKey="expense" fill="#D1D5DB" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="income" fill={isDark ? "#E5E7EB" : "#111111"} radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="expense" fill={isDark ? "#4B5563" : "#D1D5DB"} radius={[4, 4, 0, 0]} maxBarSize={32} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -257,10 +252,11 @@ export default function Finance() {
           <motion.div
             whileHover={{ y: -2 }}
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden"
+            className="rounded-2xl overflow-hidden"
+            style={{ background: cardBg, border: cardBorder, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#F3F4F6]">
-              <h2 className="text-[13px] font-bold text-[#111]">Expense Breakdown</h2>
+            <div className="px-5 py-4" style={{ borderBottom: dividerBorder }}>
+              <h2 className="text-[13px] font-bold" style={{ color: headingColor }}>Expense Breakdown</h2>
             </div>
             <div className="p-5">
               {(!withPct || withPct.length === 0) ? (
@@ -270,25 +266,12 @@ export default function Finance() {
                   <div className="h-[160px] flex items-center justify-center mb-4">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie
-                          data={withPct}
-                          dataKey="amount"
-                          nameKey="category"
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={50}
-                          outerRadius={70}
-                          stroke="none"
-                          paddingAngle={2}
-                        >
+                        <Pie data={withPct} dataKey="amount" nameKey="category" cx="50%" cy="50%" innerRadius={50} outerRadius={70} stroke="none" paddingAngle={2}>
                           {withPct.map((_, i) => (
                             <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip
-                          contentStyle={{ borderRadius: "12px", border: "1px solid #E5E7EB", fontSize: 12 }}
-                          formatter={(val: number) => [formatCurrency(val)]}
-                        />
+                        <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => [formatCurrency(val)]} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -296,15 +279,10 @@ export default function Finance() {
                     {withPct.slice(0, 5).map((c, i) => (
                       <div key={i} className="flex items-center justify-between">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }}
-                          />
-                          <span className="text-[12px] text-gray-600 truncate">{c.category}</span>
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }} />
+                          <span className="text-[12px] text-gray-500 dark:text-gray-400 truncate">{c.category}</span>
                         </div>
-                        <span className="text-[12px] font-bold text-[#111] shrink-0 ml-2">
-                          {c.computedPct}%
-                        </span>
+                        <span className="text-[12px] font-bold shrink-0 ml-2" style={{ color: headingColor }}>{c.computedPct}%</span>
                       </div>
                     ))}
                   </div>
@@ -315,25 +293,25 @@ export default function Finance() {
         </div>
 
         {/* Transactions table */}
-        <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#F3F4F6]">
-            <h2 className="text-[13px] font-bold text-[#111]">Recent Transactions</h2>
+        <div className="rounded-2xl overflow-hidden" style={{ background: cardBg, border: cardBorder, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+          <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: dividerBorder }}>
+            <h2 className="text-[13px] font-bold" style={{ color: headingColor }}>Recent Transactions</h2>
             {transactions && transactions.length > 0 && (
               <span className="text-[11px] text-gray-400 font-medium">{transactions.length} records</span>
             )}
           </div>
           {!transactions || transactions.length === 0 ? (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#F7F7F7] border border-[#E5E7EB] flex items-center justify-center mx-auto mb-4">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4 dark:bg-white/[0.06] bg-[#F7F7F7] border border-[#E5E7EB] dark:border-white/10">
                 <Receipt className="w-6 h-6 text-gray-400" />
               </div>
               <p className="text-[13px] font-medium text-gray-400">No transactions yet.</p>
-              <p className="text-[12px] text-gray-300 mt-1">Add your first transaction to get started.</p>
+              <p className="text-[12px] text-gray-400 dark:text-gray-500 mt-1">Add your first transaction to get started.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                <thead style={{ background: theadBg, borderBottom: dividerBorder }}>
                   <tr>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Description</th>
                     <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Category</th>
@@ -343,15 +321,19 @@ export default function Finance() {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((t, i) => (
-                    <tr key={t.id} className="hover:bg-[#FAFAFA] transition-colors border-b border-[#F3F4F6] last:border-b-0">
-                      <td className="px-5 py-3.5 text-[13px] font-medium text-gray-700">{t.description || t.category}</td>
+                  {transactions.map((t) => (
+                    <tr
+                      key={t.id}
+                      className="transition-colors last:border-b-0"
+                      style={{ borderBottom: dividerBorder }}
+                      onMouseEnter={e => (e.currentTarget.style.background = rowHoverBg)}
+                      onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+                    >
+                      <td className="px-5 py-3.5 text-[13px] font-medium text-gray-700 dark:text-gray-300">{t.description || t.category}</td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">{t.category}</td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-400 whitespace-nowrap">
-                        {fmtDate(t.date)}
-                      </td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400 whitespace-nowrap">{fmtDate(t.date)}</td>
                       <td className="px-5 py-3.5"><StatusBadge value={t.type} /></td>
-                      <td className={`px-5 py-3.5 text-right text-[13px] font-bold whitespace-nowrap ${t.type === "income" ? "text-emerald-600" : "text-[#111]"}`}>
+                      <td className={`px-5 py-3.5 text-right text-[13px] font-bold whitespace-nowrap ${t.type === "income" ? "text-emerald-500" : "dark:text-gray-200 text-[#111]"}`}>
                         {t.type === "income" ? "+" : "−"}{formatCurrency(Number(t.amount))}
                       </td>
                     </tr>

@@ -35,7 +35,6 @@ export default function Employees() {
   const updateEmployee = useUpdateEmployee();
   const deleteEmployee = useDeleteEmployee();
   const queryClient = useQueryClient();
-
   const [open, setOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<any>(null);
   const [filter, setFilter] = useState("all");
@@ -54,46 +53,26 @@ export default function Employees() {
 
   const openEdit = (emp: any) => {
     setEditingEmployee(emp);
-    form.reset({
-      name: emp.name,
-      email: emp.email,
-      role: emp.role,
-      department: emp.department || "",
-      phone: emp.phone || "",
-      status: emp.status as any,
-      startDate: toDateInputValue(emp.startDate)
-    });
+    form.reset({ name: emp.name, email: emp.email, role: emp.role, department: emp.department || "", phone: emp.phone || "", status: emp.status as any, startDate: toDateInputValue(emp.startDate) });
     setOpen(true);
   };
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    const payload = {
-      ...data,
-      startDate: data.startDate ? new Date(data.startDate).toISOString() : undefined
-    };
-
+    const payload = { ...data, startDate: data.startDate ? new Date(data.startDate).toISOString() : undefined };
     if (editingEmployee) {
       updateEmployee.mutate({ id: editingEmployee.id, data: payload }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
-          setOpen(false);
-        }
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListEmployeesQueryKey() }); setOpen(false); }
       });
     } else {
       createEmployee.mutate({ data: payload }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
-          setOpen(false);
-        }
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListEmployeesQueryKey() }); setOpen(false); }
       });
     }
   };
 
   const handleDelete = (id: number) => {
     if (confirm("Remove this team member?")) {
-      deleteEmployee.mutate({ id }, {
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: getListEmployeesQueryKey() })
-      });
+      deleteEmployee.mutate({ id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListEmployeesQueryKey() }) });
     }
   };
 
@@ -105,7 +84,7 @@ export default function Employees() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Directory</p>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Team</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111] dark:text-white" style={{ letterSpacing: "-0.4px" }}>Team</h1>
           </div>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
             <Tabs defaultValue="all" onValueChange={setFilter} className="w-full sm:w-auto">
@@ -116,7 +95,6 @@ export default function Employees() {
                 <TabsTrigger value="inactive">Inactive</TabsTrigger>
               </TabsList>
             </Tabs>
-
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <motion.button
@@ -128,9 +106,7 @@ export default function Employees() {
                 </motion.button>
               </SheetTrigger>
               <SheetContent className="sm:max-w-md overflow-y-auto">
-                <SheetHeader className="mb-6">
-                  <SheetTitle>{editingEmployee ? "Edit Team Member" : "Add Team Member"}</SheetTitle>
-                </SheetHeader>
+                <SheetHeader className="mb-6"><SheetTitle>{editingEmployee ? "Edit Team Member" : "Add Team Member"}</SheetTitle></SheetHeader>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                     <FormField control={form.control} name="name" render={({ field }) => (
@@ -187,9 +163,9 @@ export default function Employees() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
+        <div className="bg-white dark:bg-[#161616] rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.05)] min-h-[400px]">
           {isLoading ? (
-            <div className="h-full w-full animate-pulse bg-gray-50" />
+            <div className="h-full w-full animate-pulse bg-gray-50 dark:bg-white/[0.03]" />
           ) : filteredEmployees.length === 0 ? (
             <EmptyState
               icon={Users}
@@ -201,7 +177,7 @@ export default function Employees() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAFAFA] border-b border-[#F3F4F6]">
+                <thead className="bg-[#FAFAFA] dark:bg-white/[0.03] border-b border-[#F3F4F6] dark:border-white/[0.06]">
                   <tr>
                     <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3 w-[300px]">Team Member</th>
                     <th className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-5 py-3">Role</th>
@@ -213,18 +189,18 @@ export default function Employees() {
                 </thead>
                 <tbody>
                   {filteredEmployees.map((emp) => (
-                    <tr key={emp.id} className="hover:bg-[#FAFAFA] transition-colors group border-b border-[#F3F4F6]">
+                    <tr key={emp.id} className="hover:bg-[#FAFAFA] dark:hover:bg-white/[0.04] transition-colors group border-b border-[#F3F4F6] dark:border-white/[0.06]">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <Avatar className="w-9 h-9 border border-[#E5E7EB]">
+                          <Avatar className="w-9 h-9 border border-[#E5E7EB] dark:border-white/10">
                             <AvatarImage src={emp.avatarUrl || ''} />
-                            <AvatarFallback className="bg-gray-100 text-gray-600 font-semibold text-xs">{emp.name.charAt(0)}</AvatarFallback>
+                            <AvatarFallback className="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400 font-semibold text-xs">{emp.name.charAt(0)}</AvatarFallback>
                           </Avatar>
-                          <div className="text-[13px] font-semibold text-gray-700">{emp.name}</div>
+                          <div className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">{emp.name}</div>
                         </div>
                       </td>
                       <td className="px-5 py-3.5">
-                        <div className="text-[13px] font-medium text-gray-700">{emp.role}</div>
+                        <div className="text-[13px] font-medium text-gray-700 dark:text-gray-300">{emp.role}</div>
                         <div className="text-[11px] text-gray-400">{emp.department || '—'}</div>
                       </td>
                       <td className="px-5 py-3.5">
@@ -240,9 +216,7 @@ export default function Employees() {
                         )}
                       </td>
                       <td className="px-5 py-3.5"><StatusBadge value={emp.status} /></td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-400">
-                        {fmtDate(emp.startDate)}
-                      </td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(emp.startDate)}</td>
                       <td className="px-5 py-3.5 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

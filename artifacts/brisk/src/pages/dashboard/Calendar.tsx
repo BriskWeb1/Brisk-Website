@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useListEvents, useCreateEvent } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { Plus, Clock, Calendar as CalendarIcon, MapPin } from "lucide-react";
+import { Plus, Clock, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -23,9 +23,110 @@ const formSchema = z.object({
   location: z.string().optional(),
 });
 
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function BigCalendar({ selected, onSelect, events }: {
+  selected: Date;
+  onSelect: (d: Date) => void;
+  events: any[];
+}) {
+  const [viewDate, setViewDate] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1));
+
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrev = new Date(year, month, 0).getDate();
+
+  const cells: { date: Date; current: boolean }[] = [];
+  for (let i = firstDay - 1; i >= 0; i--) {
+    cells.push({ date: new Date(year, month - 1, daysInPrev - i), current: false });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ date: new Date(year, month, d), current: true });
+  }
+  while (cells.length % 7 !== 0) {
+    cells.push({ date: new Date(year, month + 1, cells.length - daysInMonth - firstDay + 1), current: false });
+  }
+
+  const today = new Date();
+  const isSameDay = (a: Date, b: Date) =>
+    a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+
+  const hasEvent = (date: Date) =>
+    events.some(e => isSameDay(new Date(e.startDate), date));
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-5 border-b border-[#F3F4F6]">
+        <h2 className="text-[15px] font-extrabold text-[#111]" style={{ letterSpacing: "-0.3px" }}>
+          {MONTHS[month]} {year}
+        </h2>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setViewDate(new Date(year, month - 1, 1))}
+            className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#F7F7F7] text-gray-400 hover:text-[#111] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setViewDate(new Date(year, month + 1, 1))}
+            className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#F7F7F7] text-gray-400 hover:text-[#111] transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Day labels */}
+      <div className="grid grid-cols-7 px-4 pt-3 pb-1">
+        {DAYS.map(d => (
+          <div key={d} className="text-center text-[11px] font-bold text-gray-400 uppercase tracking-wider py-1">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      {/* Grid */}
+      <div className="grid grid-cols-7 px-4 pb-4 gap-y-1">
+        {cells.map(({ date, current }, i) => {
+          const isToday = isSameDay(date, today);
+          const isSelected = isSameDay(date, selected);
+          const dot = current && hasEvent(date);
+
+          return (
+            <button
+              key={i}
+              onClick={() => { onSelect(date); if (!current) setViewDate(new Date(date.getFullYear(), date.getMonth(), 1)); }}
+              className={`
+                relative flex flex-col items-center justify-center h-10 w-full rounded-xl text-[13px] font-medium transition-all
+                ${isSelected
+                  ? "bg-[#111] text-white font-bold"
+                  : isToday
+                    ? "bg-[#F3F4F6] text-[#111] font-bold"
+                    : current
+                      ? "text-[#374151] hover:bg-[#F7F7F7]"
+                      : "text-gray-300 hover:bg-[#F7F7F7]"
+                }
+              `}
+            >
+              {date.getDate()}
+              {dot && (
+                <span className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${isSelected ? "bg-white/60" : "bg-[#111]"}`} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Calendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { data: events, isLoading } = useListEvents();
+  const { data: events = [], isLoading } = useListEvents();
   const createEvent = useCreateEvent();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -54,17 +155,18 @@ export default function Calendar() {
     });
   };
 
-  const dayEvents = events?.filter(e => {
-    const d = new Date(e.startDate);
-    return d.getDate() === selectedDate.getDate() &&
-           d.getMonth() === selectedDate.getMonth() &&
-           d.getFullYear() === selectedDate.getFullYear();
-  }).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()) || [];
+  const isSameDay = (a: Date, b: Date) =>
+    a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+
+  const dayEvents = (events as any[]).filter(e => isSameDay(new Date(e.startDate), selectedDate))
+    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
   return (
     <DashboardLayout title="Calendar">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
+
+        {/* Page header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1">Schedule</p>
             <h1 className="text-xl font-extrabold tracking-tight text-[#111]" style={{ letterSpacing: "-0.4px" }}>Calendar</h1>
@@ -74,7 +176,7 @@ export default function Calendar() {
               <motion.button
                 whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center gap-2 bg-[#111111] text-white rounded-xl px-4 py-2 font-semibold text-[13px]"
+                className="inline-flex items-center gap-2 bg-[#111] text-white rounded-xl px-4 py-2.5 font-semibold text-[13px]"
               >
                 <Plus className="w-4 h-4" /> Add Event
               </motion.button>
@@ -111,72 +213,85 @@ export default function Calendar() {
           </Sheet>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4 xl:col-span-3">
-            <motion.div
-              whileHover={{ y: -2 }}
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4 flex justify-center"
-            >
-              <CalendarPicker
-                mode="single"
-                selected={selectedDate}
-                onSelect={(d) => d && setSelectedDate(d)}
-              />
-            </motion.div>
+        {/* Main grid: calendar left, events right */}
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+
+          {/* Calendar — takes 3/5 on xl */}
+          <div className="xl:col-span-3">
+            <BigCalendar
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              events={events as any[]}
+            />
           </div>
 
-          <div className="lg:col-span-8 xl:col-span-9 space-y-4">
-            <div className="flex items-center justify-between pb-4 border-b border-[#F3F4F6]">
-              <h2 className="text-[13px] font-bold text-[#111]">
-                {selectedDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-              </h2>
-              <span className="text-[11px] font-semibold text-gray-400">{dayEvents.length} event{dayEvents.length !== 1 ? 's' : ''}</span>
-            </div>
-
-            {isLoading ? (
-              <div className="space-y-3">
-                <div className="h-24 bg-white rounded-2xl animate-pulse border border-[#E5E7EB]" />
-                <div className="h-24 bg-white rounded-2xl animate-pulse border border-[#E5E7EB]" />
-              </div>
-            ) : dayEvents.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-14 text-center">
-                <div className="w-14 h-14 bg-[#FAFAFA] rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#E5E7EB]">
-                  <CalendarIcon className="w-7 h-7 text-gray-300" />
+          {/* Events panel — takes 2/5 on xl */}
+          <div className="xl:col-span-2 space-y-3">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+              {/* Events header */}
+              <div className="px-5 py-4 border-b border-[#F3F4F6]">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-0.5">Selected day</p>
+                    <h3 className="text-[14px] font-extrabold text-[#111]" style={{ letterSpacing: "-0.2px" }}>
+                      {selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-bold text-gray-400 bg-[#F7F7F7] border border-[#E5E7EB] rounded-full px-2.5 py-1">
+                    {dayEvents.length} event{dayEvents.length !== 1 ? "s" : ""}
+                  </span>
                 </div>
-                <h3 className="text-[13px] font-bold text-[#111] mb-1">No events scheduled</h3>
-                <p className="text-[13px] text-gray-400">Enjoy your free time, or schedule something new.</p>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {dayEvents.map(e => (
-                  <motion.div
-                    key={e.id}
-                    whileHover={{ y: -2 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 flex gap-5"
-                  >
-                    <div className="w-1 rounded-full shrink-0 self-stretch bg-[#111111]" />
-                    <div className="flex-1">
-                      <h4 className="text-[13px] font-bold text-[#111] mb-1.5">{e.title}</h4>
-                      {e.description && <p className="text-[13px] text-gray-400 mb-3">{e.description}</p>}
-                      <div className="flex flex-wrap gap-3">
-                        <div className="flex items-center gap-1.5 text-[12px] font-medium text-gray-700 bg-[#FAFAFA] px-2.5 py-1 rounded-lg border border-[#E5E7EB]">
-                          <Clock className="w-3.5 h-3.5 text-gray-400" />
-                          {new Date(e.startDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – {new Date(e.endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </div>
-                        {e.location && (
-                          <div className="flex items-center gap-1.5 text-[12px] font-medium text-gray-400 bg-[#FAFAFA] px-2.5 py-1 rounded-lg border border-[#E5E7EB]">
-                            <MapPin className="w-3.5 h-3.5" />
-                            {e.location}
-                          </div>
-                        )}
-                      </div>
+
+              {/* Events list */}
+              <div className="p-4 space-y-3 max-h-[480px] overflow-y-auto">
+                {isLoading ? (
+                  <>
+                    <div className="h-20 bg-[#F7F7F7] rounded-xl animate-pulse" />
+                    <div className="h-20 bg-[#F7F7F7] rounded-xl animate-pulse" />
+                  </>
+                ) : dayEvents.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <div className="w-12 h-12 bg-[#F7F7F7] rounded-xl flex items-center justify-center mx-auto mb-3 border border-[#E5E7EB]">
+                      <CalendarIcon className="w-6 h-6 text-gray-300" />
                     </div>
-                  </motion.div>
-                ))}
+                    <p className="text-[13px] font-semibold text-[#111] mb-1">No events</p>
+                    <p className="text-[12px] text-gray-400">Nothing scheduled for this day.</p>
+                  </div>
+                ) : (
+                  dayEvents.map(e => (
+                    <motion.div
+                      key={e.id}
+                      whileHover={{ y: -1 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                      className="flex gap-3 p-4 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA]"
+                    >
+                      <div className="w-[3px] rounded-full shrink-0 self-stretch bg-[#111]" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-bold text-[#111] mb-1 truncate">{e.title}</p>
+                        {e.description && (
+                          <p className="text-[12px] text-gray-400 mb-2 line-clamp-2">{e.description}</p>
+                        )}
+                        <div className="flex flex-wrap gap-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-600 bg-white border border-[#E5E7EB] px-2 py-0.5 rounded-lg">
+                            <Clock className="w-3 h-3 text-gray-400" />
+                            {new Date(e.startDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                            {" – "}
+                            {new Date(e.endDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                          {e.location && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 bg-white border border-[#E5E7EB] px-2 py-0.5 rounded-lg">
+                              <MapPin className="w-3 h-3" />
+                              {e.location}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </motion.div>

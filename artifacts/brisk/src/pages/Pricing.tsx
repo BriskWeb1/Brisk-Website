@@ -154,7 +154,7 @@ export default function Pricing() {
           className="flex flex-wrap items-center justify-center gap-8 mt-14"
         >
           {[
-            "✓  30-day money-back guarantee",
+            "✓  7-day money-back guarantee",
             "✓  Cancel anytime, no questions",
             "✓  Instant access after payment",
             "✓  SOC 2 compliant"

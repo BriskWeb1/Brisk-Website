@@ -18,9 +18,9 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               <span className="font-bold text-xl tracking-tight">Brisk</span>
             </Link>
             <nav className="hidden md:flex gap-6">
-              <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
-              <Link href="/faq" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">FAQ</Link>
-              <Link href="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+              <a href={location === "/" ? "#pricing" : "/pricing"} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
+              <a href={location === "/" ? "#faq" : "/faq"} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">FAQ</a>
+              <a href={location === "/" ? "#contact" : "/contact"} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</a>
             </nav>
           </div>
           <div className="flex items-center gap-4">

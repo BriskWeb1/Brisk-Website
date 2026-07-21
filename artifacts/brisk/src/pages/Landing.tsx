@@ -1,12 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useToast } from "@/hooks/use-toast";
 import {
-  ArrowRight, Zap, Shield, CheckCircle, Smartphone, Globe,
-  Layers, FolderKanban, DollarSign, Users, Video, FileText
+  ArrowRight, Check, Zap,
+  FolderKanban, CheckCircle, DollarSign, Users, Video, FileText
 } from "lucide-react";
+import {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Switch } from "@/components/ui/switch";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   const ref = useRef(null);
@@ -32,20 +44,61 @@ const FEATURES = [
   { icon: FileText,    title: "Client Portal",       desc: "Keep clients, contacts, and deals organized and accessible." },
 ];
 
-const STATS = [
-  { n: "12k+",   l: "Teams worldwide"       },
-  { n: "99.9%",  l: "Uptime guarantee"      },
-  { n: "4.9★",   l: "Average rating"        },
-  { n: "< 40ms", l: "API response time"     },
+const STARTER_FEATURES = [
+  "Up to 5 projects",
+  "Basic task management (100 tasks/mo)",
+  "Client directory (up to 10 clients)",
+  "Simple invoicing",
+  "Calendar & events",
+  "Community support",
 ];
 
+const PRO_FEATURES = [
+  "Unlimited projects",
+  "Unlimited tasks & kanban boards",
+  "Unlimited clients & contacts",
+  "Financial analytics & reporting",
+  "Meetings & video scheduling",
+  "Team directory (up to 10 members)",
+  "Priority email support",
+  "Custom workflows",
+];
+
+const FAQS = [
+  { q: "How does data sync work?",         a: "Brisk syncs your data in real-time across all your devices. We use optimistic UI updates so the interface feels instant, while securely saving to our cloud infrastructure in the background." },
+  { q: "How secure is my data?",           a: "We use AES-256 encryption at rest and TLS 1.3 in transit. Brisk is fully compliant with SOC 2 and GDPR. Your data is yours — we never sell it." },
+  { q: "Can I cancel anytime?",            a: "Yes. No long-term contracts unless you explicitly choose an annual plan. Cancel your monthly or yearly plan directly from billing settings, no questions asked." },
+  { q: "Can I switch plans later?",        a: "Absolutely. Upgrade or downgrade at any time. Prorated charges or credits are automatically applied to your account." },
+  { q: "Do you offer a free trial?",       a: "Yes — all paid plans come with a 14-day free trial so you can experience the full power of Brisk before committing." },
+];
+
+const contactSchema = z.object({
+  name:    z.string().min(2, "Name is required"),
+  email:   z.string().email("Invalid email address"),
+  subject: z.string().min(5, "Subject is required"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
 export default function Landing() {
+  const [isYearly, setIsYearly] = useState(true);
+  const starterPrice = isYearly ? 9 : 12;
+  const proPrice     = isYearly ? 24 : 29;
+
+  const { toast } = useToast();
+  const form = useForm<z.infer<typeof contactSchema>>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: { name: "", email: "", subject: "", message: "" },
+  });
+  const onSubmit = () => {
+    toast({ title: "Message sent", description: "We'll get back to you as soon as possible." });
+    form.reset();
+  };
+
   return (
     <PublicLayout>
 
       {/* ── Hero ── */}
       <section className="relative bg-[#111] text-white overflow-hidden">
-        {/* ambient blobs */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <motion.div
             animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.5, 0.3] }}
@@ -108,29 +161,14 @@ export default function Landing() {
                 Start for free <ArrowRight className="w-4 h-4" />
               </motion.div>
             </Link>
-            <Link href="/pricing">
+            <a href="#pricing">
               <motion.div
                 whileHover={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                 className="inline-flex h-12 items-center rounded-full border border-white/15 text-white/70 px-8 text-sm font-medium cursor-pointer transition-colors"
               >
                 View pricing
               </motion.div>
-            </Link>
-          </motion.div>
-
-          {/* Stats row */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.55 }}
-            className="flex flex-wrap items-center justify-center gap-8 mt-16 pt-12 border-t border-white/8"
-          >
-            {STATS.map(({ n, l }) => (
-              <div key={l} className="text-center">
-                <p className="text-2xl font-extrabold text-white tracking-tight">{n}</p>
-                <p className="text-[11px] font-medium text-white/40 mt-0.5">{l}</p>
-              </div>
-            ))}
+            </a>
           </motion.div>
         </div>
       </section>
@@ -170,67 +208,226 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Social proof banner ── */}
-      <section className="py-16 px-4 bg-[#F7F7F7] border-y border-[#E5E7EB]">
-        <FadeUp>
-          <div className="max-w-4xl mx-auto text-center">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-8">Trusted by teams at</p>
-            <div className="flex flex-wrap items-center justify-center gap-10">
-              {["Acme Corp", "Meridian", "Flux Studio", "Nova Labs", "Orbit"].map(name => (
-                <span key={name} className="text-sm font-bold text-gray-300 tracking-wide">{name}</span>
+      {/* ── Pricing ── */}
+      <section id="pricing" className="py-28 px-4 bg-[#F7F7F7] border-y border-[#E5E7EB]">
+        <div className="max-w-5xl mx-auto">
+          <FadeUp>
+            <div className="text-center mb-14">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">Pricing</p>
+              <h2 className="text-4xl font-extrabold tracking-tight text-[#111] mb-3" style={{ letterSpacing: "-0.8px" }}>
+                Simple, honest pricing
+              </h2>
+              <p className="text-gray-400">No hidden fees. Cancel anytime.</p>
+
+              <div className="flex items-center justify-center gap-4 mt-8">
+                <span className={`text-sm font-medium ${!isYearly ? "text-[#111]" : "text-gray-400"}`}>Monthly</span>
+                <Switch checked={isYearly} onCheckedChange={setIsYearly} />
+                <span className={`text-sm font-medium flex items-center gap-2 ${isYearly ? "text-[#111]" : "text-gray-400"}`}>
+                  Yearly
+                  <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full">Save 25%</span>
+                </span>
+              </div>
+            </div>
+          </FadeUp>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            {/* Starter */}
+            <FadeUp delay={0.05}>
+              <motion.div
+                whileHover={{ y: -4, boxShadow: "0 12px 32px rgba(0,0,0,0.08)" }}
+                className="bg-white rounded-3xl border border-[#E5E7EB] p-8 h-full flex flex-col"
+              >
+                <h3 className="text-xl font-extrabold text-[#111] mb-1">Starter</h3>
+                <p className="text-sm text-gray-400 mb-6">Perfect for freelancers and individuals.</p>
+                <div className="mb-7">
+                  <span className="text-5xl font-extrabold text-[#111]" style={{ letterSpacing: "-1px" }}>${starterPrice}</span>
+                  <span className="text-gray-400 text-sm">/mo</span>
+                  {isYearly && <p className="text-[11px] text-gray-400 mt-1">Billed as ${starterPrice * 12}/yr</p>}
+                </div>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {STARTER_FEATURES.map((f, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-gray-600">
+                      <div className="w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#E5E7EB] flex items-center justify-center shrink-0 mt-0.5">
+                        <Check className="w-3 h-3 text-gray-500" />
+                      </div>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/sign-up">
+                  <motion.div
+                    whileHover={{ backgroundColor: "#1A1A1A" }}
+                    whileTap={{ scale: 0.98 }}
+                    className="flex w-full h-12 items-center justify-center rounded-2xl bg-[#111] text-white text-sm font-bold cursor-pointer transition-colors"
+                  >
+                    Get started free
+                  </motion.div>
+                </Link>
+              </motion.div>
+            </FadeUp>
+
+            {/* Professional */}
+            <FadeUp delay={0.12}>
+              <motion.div
+                whileHover={{ y: -4, boxShadow: "0 20px 48px rgba(0,0,0,0.14)" }}
+                className="relative bg-[#111] rounded-3xl p-8 text-white overflow-hidden h-full flex flex-col"
+              >
+                <div className="absolute top-6 right-6 flex items-center gap-1.5 bg-white/15 border border-white/10 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                  <Zap className="w-3 h-3" /> Most Popular
+                </div>
+                <div className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full blur-[60px] bg-white/5 pointer-events-none" />
+                <h3 className="text-xl font-extrabold text-white mb-1">Professional</h3>
+                <p className="text-sm text-white/50 mb-6">For teams and growing businesses.</p>
+                <div className="mb-7">
+                  <span className="text-5xl font-extrabold text-white" style={{ letterSpacing: "-1px" }}>${proPrice}</span>
+                  <span className="text-white/40 text-sm">/mo</span>
+                  {isYearly && <p className="text-[11px] text-white/40 mt-1">Billed as ${proPrice * 12}/yr</p>}
+                </div>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {PRO_FEATURES.map((f, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-white/80">
+                      <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-white/15">
+                        <Check className="w-3 h-3 text-white" />
+                      </div>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/dashboard/billing">
+                  <motion.div
+                    whileHover={{ boxShadow: "0 8px 24px rgba(255,255,255,0.15)" }}
+                    whileTap={{ scale: 0.98 }}
+                    className="flex w-full h-12 items-center justify-center rounded-2xl bg-white text-[#111] text-sm font-bold cursor-pointer"
+                  >
+                    Upgrade to Professional
+                  </motion.div>
+                </Link>
+              </motion.div>
+            </FadeUp>
+          </div>
+
+          {/* Guarantee row */}
+          <FadeUp delay={0.2}>
+            <div className="flex flex-wrap items-center justify-center gap-8 mt-12">
+              {["✓  30-day money-back guarantee","✓  Cancel anytime, no questions","✓  Instant access after payment","✓  SOC 2 compliant"].map(t => (
+                <span key={t} className="text-sm text-gray-400 font-medium">{t}</span>
               ))}
             </div>
-          </div>
-        </FadeUp>
+          </FadeUp>
+        </div>
       </section>
 
-      {/* ── Testimonial ── */}
-      <section className="py-28 px-4 bg-white">
-        <div className="max-w-4xl mx-auto">
+      {/* ── FAQ ── */}
+      <section id="faq" className="py-28 px-4 bg-white">
+        <div className="max-w-3xl mx-auto">
           <FadeUp>
-            <div className="bg-[#111] rounded-3xl p-10 md:p-14 text-white relative overflow-hidden">
-              <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[80px] opacity-10 bg-white pointer-events-none" />
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/30 mb-6">Customer story</p>
-              <blockquote className="text-xl md:text-2xl font-semibold text-white leading-relaxed mb-8" style={{ letterSpacing: "-0.3px" }}>
-                "Brisk replaced five different tools for our agency. The whole team was onboarded in a day. 
-                It feels like it was designed specifically for us."
-              </blockquote>
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold">SC</div>
-                <div>
-                  <p className="text-sm font-bold text-white">Sarah Chen</p>
-                  <p className="text-xs text-white/40">CEO, Momentum Studio</p>
-                </div>
-              </div>
+            <div className="text-center mb-14">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">FAQ</p>
+              <h2 className="text-4xl font-extrabold tracking-tight text-[#111] mb-3" style={{ letterSpacing: "-0.8px" }}>
+                Frequently asked questions
+              </h2>
+              <p className="text-gray-400">Everything you need to know about Brisk.</p>
+            </div>
+          </FadeUp>
+          <FadeUp delay={0.08}>
+            <Accordion type="single" collapsible className="w-full">
+              {FAQS.map((faq, i) => (
+                <AccordionItem key={i} value={`faq-${i}`} className="border-[#E5E7EB]">
+                  <AccordionTrigger className="text-left font-semibold text-[15px] py-5 text-[#111] hover:no-underline">
+                    {faq.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-gray-400 leading-relaxed pb-5">
+                    {faq.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </FadeUp>
+        </div>
+      </section>
+
+      {/* ── Contact ── */}
+      <section id="contact" className="py-28 px-4 bg-[#F7F7F7] border-t border-[#E5E7EB]">
+        <div className="max-w-xl mx-auto">
+          <FadeUp>
+            <div className="text-center mb-12">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">Contact</p>
+              <h2 className="text-4xl font-extrabold tracking-tight text-[#111] mb-3" style={{ letterSpacing: "-0.8px" }}>
+                Get in touch
+              </h2>
+              <p className="text-gray-400">Have a question? We'd love to hear from you.</p>
+            </div>
+          </FadeUp>
+          <FadeUp delay={0.08}>
+            <div className="bg-white rounded-3xl border border-[#E5E7EB] p-8 shadow-sm">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <FormField control={form.control} name="name" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-[#111]">Name</FormLabel>
+                        <FormControl><Input placeholder="Jane Doe" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="email" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-[#111]">Email</FormLabel>
+                        <FormControl><Input placeholder="jane@example.com" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                  </div>
+                  <FormField control={form.control} name="subject" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-semibold text-[#111]">Subject</FormLabel>
+                      <FormControl><Input placeholder="How can we help?" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="message" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-semibold text-[#111]">Message</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Type your message here..." className="min-h-[140px]" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <Button type="submit" className="w-full rounded-full h-12 text-sm font-bold">
+                    Send Message
+                  </Button>
+                </form>
+              </Form>
             </div>
           </FadeUp>
         </div>
       </section>
 
       {/* ── CTA ── */}
-      <section className="py-32 px-4 bg-[#F7F7F7] border-t border-[#E5E7EB]">
+      <section className="py-32 px-4 bg-[#111]">
         <div className="max-w-2xl mx-auto text-center">
           <FadeUp>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-4">Get started today</p>
-            <h2 className="text-4xl font-extrabold tracking-tight text-[#111] mb-4" style={{ letterSpacing: "-0.8px" }}>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/30 mb-4">Get started today</p>
+            <h2 className="text-4xl font-extrabold tracking-tight text-white mb-4" style={{ letterSpacing: "-0.8px" }}>
               Ready to work faster?
             </h2>
-            <p className="text-gray-400 mb-10 leading-relaxed">
+            <p className="text-white/40 mb-10 leading-relaxed">
               Join thousands of teams already using Brisk to manage their work and business.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/sign-up">
                 <motion.div
-                  whileHover={{ y: -2, boxShadow: "0 8px 24px rgba(0,0,0,0.18)" }}
+                  whileHover={{ scale: 1.03, boxShadow: "0 8px 32px rgba(255,255,255,0.15)" }}
                   whileTap={{ scale: 0.97 }}
-                  className="inline-flex h-12 items-center rounded-full bg-[#111] text-white px-8 text-sm font-bold cursor-pointer"
+                  className="inline-flex h-12 items-center rounded-full bg-white text-[#111] px-8 text-sm font-bold cursor-pointer"
                 >
                   Create your workspace
                 </motion.div>
               </Link>
-              <Link href="/pricing" className="text-sm font-medium text-gray-400 hover:text-[#111] transition-colors">
+              <a href="#pricing" className="text-sm font-medium text-white/40 hover:text-white transition-colors">
                 Compare plans →
-              </Link>
+              </a>
             </div>
           </FadeUp>
         </div>

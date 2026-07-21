@@ -5,31 +5,36 @@ import { getUncachableStripeClient } from '../stripeClient';
 
 const router: IRouter = Router();
 
-// Get available prices (public — used in Pricing/Billing pages)
+// Get available prices — fetched live from Stripe API (works with restricted keys)
 router.get('/billing/prices', async (_req, res): Promise<void> => {
   try {
-    const rows = await stripeStorage.listProductsWithPrices();
-    // Group prices by product
-    const map = new Map<string, { id: string; name: string; description: string; prices: any[] }>();
-    for (const row of rows as any[]) {
-      if (!map.has(row.product_id)) {
-        map.set(row.product_id, {
-          id: row.product_id,
-          name: row.product_name,
-          description: row.product_description,
-          prices: [],
-        });
-      }
-      if (row.price_id) {
-        map.get(row.product_id)!.prices.push({
-          id: row.price_id,
-          unitAmount: row.unit_amount,
-          currency: row.currency,
-          recurring: row.recurring,
-        });
-      }
+    const stripe = await getUncachableStripeClient();
+
+    const [productsResp, pricesResp] = await Promise.all([
+      stripe.products.list({ active: true, limit: 20 }),
+      stripe.prices.list({ active: true, limit: 50 }),
+    ]);
+
+    const pricesByProduct = new Map<string, any[]>();
+    for (const price of pricesResp.data) {
+      const productId = typeof price.product === 'string' ? price.product : price.product.id;
+      if (!pricesByProduct.has(productId)) pricesByProduct.set(productId, []);
+      pricesByProduct.get(productId)!.push({
+        id: price.id,
+        unitAmount: price.unit_amount,
+        currency: price.currency,
+        recurring: price.recurring,
+      });
     }
-    res.json({ data: Array.from(map.values()) });
+
+    const data = productsResp.data.map(product => ({
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      prices: pricesByProduct.get(product.id) ?? [],
+    }));
+
+    res.json({ data });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -40,11 +45,14 @@ router.get('/billing/subscription', requireAuth, async (req, res): Promise<void>
   try {
     const { userId } = req as AuthRequest;
     const profile = await stripeStorage.getProfileByClerkId(userId);
+
     if (!profile?.stripeSubscriptionId) {
       res.json({ subscription: null, plan: profile?.plan ?? 'starter' });
       return;
     }
-    const subscription = await stripeStorage.getSubscription(profile.stripeSubscriptionId);
+
+    const stripe = await getUncachableStripeClient();
+    const subscription = await stripe.subscriptions.retrieve(profile.stripeSubscriptionId);
     res.json({ subscription, plan: profile.plan });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -90,7 +98,8 @@ router.post('/billing/checkout', requireAuth, async (req, res): Promise<void> =>
       line_items: [{ price: priceId, quantity: 1 }],
       mode: 'subscription',
       success_url: `${host}${basePath}/dashboard/billing?success=1`,
-      cancel_url: `${host}${basePath}/dashboard/billing?canceled=1`,
+      cancel_url:  `${host}${basePath}/dashboard/billing?canceled=1`,
+      metadata: { clerkId: userId },
     });
 
     res.json({ url: session.url });

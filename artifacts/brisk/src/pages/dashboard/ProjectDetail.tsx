@@ -71,7 +71,7 @@ interface ChatMessage {
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
-const API  = BASE + "/api";
+const API  = "/api"; // root-relative — same as the generated API client hooks
 
 function initials(name: string) {
   return name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();

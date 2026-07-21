@@ -1,3 +1,35 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>
+    .bg   { fill: #ffffff; }
+    .mark { fill: #111111; }
+    .cut  { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .bg   { fill: #111111; }
+      .mark { fill: #ffffff; }
+      .cut  { fill: #111111; }
+    }
+  </style>
+
+  <!-- Rounded-square card background -->
+  <rect class="bg" x="0" y="0" width="100" height="100" rx="20" ry="20"/>
+
+  <!-- Bold B shape: spine + two bumps (filled, then holes cut out with evenodd) -->
+  <path class="mark" fill-rule="evenodd" d="
+    M22 17 L22 83 L57 83
+    C73 83 83 74 83 62
+    C83 54 78 48 70 45.5
+    C77 43 82 37 82 29
+    C82 20 73 17 57 17 Z
+
+    M35 27 L55 27
+    C63 27 69 31.5 69 37.5
+    C69 43.5 63 47 55 47 L35 47 Z
+
+    M35 53 L57 53
+    C66 53 70 57 70 63
+    C70 69 65 73 57 73 L35 73 Z
+  "/>
+
+  <!-- Diagonal slash that splits the two bumps (same colour as bg) -->
+  <polygon class="cut" points="19,56 81,44 81,50 19,62"/>
 </svg>

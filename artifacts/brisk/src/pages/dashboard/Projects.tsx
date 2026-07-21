@@ -18,6 +18,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtDate } from "@/lib/dateUtils";
 import { EmptyState } from "@/components/EmptyState";
 
 const formSchema = z.object({
@@ -179,7 +180,7 @@ export default function Projects() {
                         </div>
                       </td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-700">
-                        {project.dueDate ? new Date(project.dueDate).toLocaleDateString() : '—'}
+                        {fmtDate(project.dueDate)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <button

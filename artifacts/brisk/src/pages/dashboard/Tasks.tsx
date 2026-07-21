@@ -15,6 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtDate, toDateInputValue } from "@/lib/dateUtils";
 import { EmptyState } from "@/components/EmptyState";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
@@ -57,7 +58,7 @@ export default function Tasks() {
       description: task.description || "",
       priority: task.priority,
       status: task.status,
-      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : ""
+      dueDate: toDateInputValue(task.dueDate)
     });
     setOpen(true);
   };
@@ -269,7 +270,7 @@ export default function Tasks() {
                         </DropdownMenu>
                       </td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">
-                        {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '—'}
+                        {fmtDate(task.dueDate)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <DropdownMenu>

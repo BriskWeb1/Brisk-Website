@@ -10,13 +10,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ExternalLink, ShieldCheck, Sun, Moon } from "lucide-react";
-import { useUser, useClerk } from "@clerk/react";
+import { useUser, UserProfile } from "@clerk/react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useTheme } from "@/lib/theme";
 
 export default function Settings() {
   const { data: profile } = useGetProfile();
   const { user } = useUser();
-  const { openUserProfile } = useClerk();
+  const [avatarOpen, setAvatarOpen] = React.useState(false);
   const updateProfile = useUpdateProfile();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -73,12 +74,12 @@ export default function Settings() {
                         whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                         whileTap={{ scale: 0.98 }}
                         type="button"
-                        onClick={() => openUserProfile()}
+                        onClick={() => setAvatarOpen(true)}
                         className="bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/10 text-gray-700 dark:text-white rounded-xl px-4 py-2 text-[13px] font-semibold mb-2 block cursor-pointer"
                       >
                         Change Avatar
                       </motion.button>
-                      <p className="text-[11px] text-gray-400">Opens your profile manager.</p>
+                      <p className="text-[11px] text-gray-400">Update photo, name & security.</p>
                     </div>
                   </div>
 
@@ -220,6 +221,13 @@ export default function Settings() {
           </TabsContent>
         </Tabs>
       </motion.div>
+
+      {/* Clerk profile dialog */}
+      <Dialog open={avatarOpen} onOpenChange={setAvatarOpen}>
+        <DialogContent className="max-w-3xl p-0 overflow-hidden bg-transparent border-none shadow-none">
+          <UserProfile routing="hash" />
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

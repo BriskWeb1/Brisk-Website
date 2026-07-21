@@ -18,6 +18,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListTasksQueryKey } from "@workspace/api-client-react";
+import { fmtDate, toDateInputValue } from "@/lib/dateUtils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const formSchema = z.object({
@@ -89,7 +90,7 @@ export default function ProjectDetail() {
       description: task.description || "",
       priority: task.priority,
       status: task.status,
-      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : ""
+      dueDate: toDateInputValue(task.dueDate)
     });
     setOpen(true);
   };

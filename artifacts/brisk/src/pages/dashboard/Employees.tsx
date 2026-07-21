@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtDate, toDateInputValue } from "@/lib/dateUtils";
 import { EmptyState } from "@/components/EmptyState";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -60,7 +61,7 @@ export default function Employees() {
       department: emp.department || "",
       phone: emp.phone || "",
       status: emp.status as any,
-      startDate: emp.startDate ? new Date(emp.startDate).toISOString().split('T')[0] : ""
+      startDate: toDateInputValue(emp.startDate)
     });
     setOpen(true);
   };
@@ -240,7 +241,7 @@ export default function Employees() {
                       </td>
                       <td className="px-5 py-3.5"><StatusBadge value={emp.status} /></td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">
-                        {emp.startDate ? new Date(emp.startDate).toLocaleDateString() : '—'}
+                        {fmtDate(emp.startDate)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <DropdownMenu>

@@ -15,6 +15,7 @@ import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListInvoicesQueryKey } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtDate, toDateInputValue } from "@/lib/dateUtils";
 import { EmptyState } from "@/components/EmptyState";
 
 const formSchema = z.object({
@@ -45,7 +46,7 @@ export default function Invoices() {
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     const payload = {
       ...data,
-      clientId: data.clientId ? Number(data.clientId) : undefined,
+      clientId: (data.clientId && data.clientId !== "none") ? Number(data.clientId) : undefined,
       issuedDate: new Date(data.issuedDate).toISOString(),
       dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
       invoiceNumber: `INV-${Date.now().toString().slice(-6)}`
@@ -172,8 +173,8 @@ export default function Invoices() {
                       <td className="px-5 py-3.5">
                         <StatusBadge value={inv.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{new Date(inv.issuedDate).toLocaleDateString()}</td>
-                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '—'}</td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(inv.issuedDate)}</td>
+                      <td className="px-5 py-3.5 text-[13px] text-gray-400">{fmtDate(inv.dueDate)}</td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button

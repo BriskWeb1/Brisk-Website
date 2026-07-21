@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { StatCard } from "@/components/StatCard";
 import { FolderKanban, CheckSquare, DollarSign, Video, ArrowRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { fmtDateTime } from "@/lib/dateUtils";
 
 /* ─── micro components ─────────────────────────────────── */
 
@@ -105,7 +106,7 @@ export default function DashboardHome() {
                     <motion.div
                       whileHover={{ backgroundColor: "#FAFAFA" }}
                       className="flex items-center gap-3 px-5 py-3.5 transition-colors cursor-pointer"
-                      style={{ borderBottom: i < summary.recentProjects.length - 1 ? "1px solid #F3F4F6" : "none" }}
+                      style={{ borderBottom: i < Math.min(summary.recentProjects.length, 5) - 1 ? "1px solid #F3F4F6" : "none" }}
                     >
                       <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
                         <FolderKanban className="w-3.5 h-3.5 text-gray-500" />
@@ -241,7 +242,7 @@ export default function DashboardHome() {
                     </div>
                     <p className="text-[12px] text-gray-700 leading-snug line-clamp-2">{a.description}</p>
                     <p className="text-[10px] text-gray-400 font-medium mt-auto">
-                      {new Date(a.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                      {fmtDateTime(a.createdAt)}
                     </p>
                   </motion.div>
                 ))}

@@ -15,6 +15,7 @@ import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListTransactionsQueryKey, getGetFinanceSummaryQueryKey } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtDate } from "@/lib/dateUtils";
 
 const formSchema = z.object({
   type: z.enum(["income", "expense"]),
@@ -343,7 +344,7 @@ export default function Finance() {
                       <td className="px-5 py-3.5 text-[13px] font-medium text-gray-700">{t.description || t.category}</td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400">{t.category}</td>
                       <td className="px-5 py-3.5 text-[13px] text-gray-400 whitespace-nowrap">
-                        {new Date(t.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        {fmtDate(t.date)}
                       </td>
                       <td className="px-5 py-3.5"><StatusBadge value={t.type} /></td>
                       <td className={`px-5 py-3.5 text-right text-[13px] font-bold whitespace-nowrap ${t.type === "income" ? "text-emerald-600" : "text-[#111]"}`}>

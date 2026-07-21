@@ -309,7 +309,7 @@ export default function Landing() {
           {/* Guarantee row */}
           <FadeUp delay={0.2}>
             <div className="flex flex-wrap items-center justify-center gap-8 mt-12">
-              {["✓  30-day money-back guarantee","✓  Cancel anytime, no questions","✓  Instant access after payment","✓  SOC 2 compliant"].map(t => (
+              {["✓  7-day money-back guarantee","✓  Cancel anytime, no questions","✓  Instant access after payment","✓  SOC 2 compliant"].map(t => (
                 <span key={t} className="text-sm text-gray-400 font-medium">{t}</span>
               ))}
             </div>

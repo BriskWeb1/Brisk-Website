@@ -4,8 +4,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useListEvents, useCreateEvent } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Plus, Clock, Calendar as CalendarIcon, MapPin } from "lucide-react";
-import { DayPicker } from "react-day-picker";
-import "react-day-picker/dist/style.css";
+import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -119,16 +118,7 @@ export default function Calendar() {
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
               className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4 flex justify-center"
             >
-              <style dangerouslySetInnerHTML={{ __html: `
-                .rdp { --rdp-cell-size: 38px; --rdp-accent-color: #111111; --rdp-background-color: #FAFAFA; margin: 0; }
-                .rdp-day_selected, .rdp-day_selected:focus-visible, .rdp-day_selected:hover { background-color: #111111; color: white; font-weight: bold; border-radius: 8px; }
-                .rdp-button:hover:not([disabled]):not(.rdp-day_selected) { background-color: #FAFAFA; border-radius: 8px; }
-                .rdp-day_today:not(.rdp-day_selected) { font-weight: bold; color: #111111; }
-                .rdp-caption_label { font-size: 13px; font-weight: 700; color: #111111; }
-                .rdp-head_cell { font-size: 10px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; }
-                .rdp-day { font-size: 13px; color: #374151; }
-              ` }} />
-              <DayPicker
+              <CalendarPicker
                 mode="single"
                 selected={selectedDate}
                 onSelect={(d) => d && setSelectedDate(d)}

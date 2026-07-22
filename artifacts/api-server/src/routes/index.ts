@@ -14,6 +14,7 @@ import notesRouter from "./notes";
 import notificationsRouter from "./notifications";
 import billingRouter from "./billing";
 import projectCollabRouter from "./project-collab";
+import gmailRouter from "./gmail";
 
 const router: IRouter = Router();
 
@@ -32,5 +33,6 @@ router.use(notesRouter);
 router.use(notificationsRouter);
 router.use(billingRouter);
 router.use(projectCollabRouter);
+router.use(gmailRouter);
 
 export default router;

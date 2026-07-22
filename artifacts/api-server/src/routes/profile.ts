@@ -11,11 +11,21 @@ router.get("/profile", requireAuth, async (req, res): Promise<void> => {
   let [profile] = await db.select().from(profilesTable).where(eq(profilesTable.clerkId, userId));
 
   if (!profile) {
-    // JIT provision profile
+    // JIT provision — set trialStartedAt so the 30-day clock starts now
     const clerkUser = (req as any).auth?.sessionClaims;
     const name = clerkUser?.name || clerkUser?.firstName || "User";
     const email = clerkUser?.email || "";
-    [profile] = await db.insert(profilesTable).values({ clerkId: userId, name, email }).returning();
+    [profile] = await db
+      .insert(profilesTable)
+      .values({ clerkId: userId, name, email, trialStartedAt: new Date() })
+      .returning();
+  } else if (!profile.trialStartedAt) {
+    // Backfill for existing users — treat their account creation date as trial start
+    [profile] = await db
+      .update(profilesTable)
+      .set({ trialStartedAt: profile.createdAt })
+      .where(eq(profilesTable.clerkId, userId))
+      .returning();
   }
 
   res.json({
@@ -26,6 +36,7 @@ router.get("/profile", requireAuth, async (req, res): Promise<void> => {
     avatarUrl: profile.avatarUrl,
     role: profile.role,
     plan: profile.plan,
+    trialStartedAt: profile.trialStartedAt,
     createdAt: profile.createdAt,
   });
 });
@@ -58,6 +69,7 @@ router.patch("/profile", requireAuth, async (req, res): Promise<void> => {
     avatarUrl: profile.avatarUrl,
     role: profile.role,
     plan: profile.plan,
+    trialStartedAt: profile.trialStartedAt,
     createdAt: profile.createdAt,
   });
 });

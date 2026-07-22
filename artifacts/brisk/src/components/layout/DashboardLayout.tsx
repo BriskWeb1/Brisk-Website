@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useUser, useClerk } from "@clerk/react";
+import { useAuth } from "@clerk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/lib/theme";
 import {
   LayoutDashboard, FolderKanban, CheckSquare, Calendar, Video,
   DollarSign, FileText, Users, UserSquare, StickyNote,
   Bell, CreditCard, Settings as SettingsIcon, LogOut,
-  ChevronLeft, ChevronRight, Search,
+  ChevronLeft, ChevronRight, Search, X, Zap, Clock, AlertTriangle,
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -18,6 +19,25 @@ import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput,
   CommandItem, CommandList, CommandShortcut,
 } from "@/components/ui/command";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface SubInfo {
+  plan: string;
+  isOnTrial: boolean;
+  isTrialExpired: boolean;
+  trialDaysLeft: number;
+  trialDays: number;
+  limits: { projects: number | null; tasks: number | null; clients: number | null };
+}
+
+interface UsageInfo {
+  projects: { used: number; limit: number | null };
+  tasks:    { used: number; limit: number | null };
+  clients:  { used: number; limit: number | null };
+}
+
+// ── Nav config ─────────────────────────────────────────────────────────────────
 
 const NAV = [
   { href: "/dashboard",             icon: LayoutDashboard, label: "Home"      },
@@ -52,15 +72,43 @@ const SEARCH_ITEMS = [
   { group: "Settings", href: "/dashboard/settings",      icon: SettingsIcon,    label: "Settings"      },
 ];
 
-export function DashboardLayout({ children }: { children: React.ReactNode }) {
+// ── Component ──────────────────────────────────────────────────────────────────
+
+export function DashboardLayout({ children, title }: { children: React.ReactNode; title?: string }) {
   const { user } = useUser();
   const { signOut } = useClerk();
+  const { getToken } = useAuth();
   const [location, navigate] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { isDark } = useTheme();
 
-  // ⌘K / Ctrl+K to open search
+  // Trial / subscription state
+  const [subInfo, setSubInfo] = useState<SubInfo | null>(null);
+  const [usage, setUsage] = useState<UsageInfo | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  // ── Fetch subscription + usage ──────────────────────────────────────────────
+
+  const fetchSubAndUsage = useCallback(async () => {
+    try {
+      const token = await getToken();
+      const headers = { Authorization: `Bearer ${token}` };
+      const [subRes, usageRes] = await Promise.all([
+        fetch("/api/billing/subscription", { headers }),
+        fetch("/api/usage", { headers }),
+      ]);
+      if (subRes.ok)   setSubInfo(await subRes.json());
+      if (usageRes.ok) setUsage(await usageRes.json());
+    } catch { /* silent — non-critical */ }
+  }, [getToken]);
+
+  useEffect(() => {
+    fetchSubAndUsage();
+  }, [fetchSubAndUsage]);
+
+  // ── ⌘K ─────────────────────────────────────────────────────────────────────
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -72,48 +120,68 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+
   const isActive = (href: string) =>
-    href === "/dashboard"
-      ? location === "/dashboard"
-      : location.startsWith(href);
+    href === "/dashboard" ? location === "/dashboard" : location.startsWith(href);
 
   const initials = user?.firstName && user?.lastName
     ? `${user.firstName[0]}${user.lastName[0]}`
     : user?.firstName?.[0] ?? "U";
 
   const sidebarW = collapsed ? SIDEBAR_COLLAPSED_W : SIDEBAR_W;
+  const isExpired = subInfo?.isTrialExpired === true;
+  const isOnTrial = subInfo?.isOnTrial === true;
+  const isBillingPage = location === "/dashboard/billing";
+
+  // ── Styles ──────────────────────────────────────────────────────────────────
+
+  const cardBg     = isDark ? "rgba(22,22,22,0.95)" : "rgba(255,255,255,0.90)";
+  const cardBorder = isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.07)";
+
+  // ── Usage bar helper ────────────────────────────────────────────────────────
+
+  const UsageBar = ({ label, used, limit }: { label: string; used: number; limit: number | null }) => {
+    if (limit === null) return null;
+    const pct = Math.min(100, (used / limit) * 100);
+    const isNearLimit = pct >= 80;
+    const barColor = isNearLimit
+      ? (isDark ? "#F87171" : "#EF4444")
+      : (isDark ? "rgba(255,255,255,0.7)" : "#111");
+    return (
+      <div className="mb-2.5">
+        <div className="flex justify-between items-center mb-1">
+          <span className="text-[10px] text-gray-400">{label}</span>
+          <span className={`text-[10px] font-semibold ${isNearLimit ? "text-red-400" : "text-gray-400"}`}>
+            {used} / {limit}
+          </span>
+        </div>
+        <div className="h-1 rounded-full overflow-hidden" style={{ background: isDark ? "rgba(255,255,255,0.08)" : "#E5E7EB" }}>
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${pct}%` }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="h-full rounded-full"
+            style={{ background: barColor }}
+          />
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        background: isDark ? "#0F0F0F" : "#F7F7F7",
-        fontFamily: "'Inter', sans-serif",
-      }}
-    >
+    <div className="min-h-screen" style={{ background: isDark ? "#0F0F0F" : "#F7F7F7", fontFamily: "'Inter', sans-serif" }}>
+
       {/* ── Floating glass sidebar ── */}
       <motion.aside
         animate={{ width: sidebarW }}
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
         style={{
-          position: "fixed",
-          top: 12,
-          left: 12,
-          bottom: 12,
-          width: sidebarW,
-          background: isDark ? "rgba(22,22,22,0.95)" : "rgba(255,255,255,0.90)",
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-          border: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.07)",
-          borderRadius: 20,
-          boxShadow: isDark
-            ? "0 2px 8px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3)"
-            : "0 2px 8px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.05)",
-          display: "flex",
-          flexDirection: "column",
-          padding: "14px 10px",
-          zIndex: 40,
-          overflow: "hidden",
+          position: "fixed", top: 12, left: 12, bottom: 12, width: sidebarW,
+          background: cardBg, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)",
+          border: cardBorder, borderRadius: 20,
+          boxShadow: isDark ? "0 2px 8px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3)" : "0 2px 8px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.05)",
+          display: "flex", flexDirection: "column", padding: "14px 10px", zIndex: 40, overflow: "hidden",
         }}
       >
         {/* Logo row */}
@@ -121,23 +189,19 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <AnimatePresence initial={false}>
             {!collapsed && (
               <motion.div
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -8 }}
-                transition={{ duration: 0.15 }}
+                initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.15 }}
                 className="flex items-center gap-2"
               >
                 <div className="w-7 h-7 rounded-lg bg-[#111] flex items-center justify-center shrink-0">
                   <img src="/logo.png" alt="" className="w-4 h-4" style={{ filter: "brightness(0) invert(1)" }} />
                 </div>
-                <span className="font-bold text-[15px] tracking-tight text-[#111]">Brisk</span>
+                <span className="font-bold text-[15px] tracking-tight text-[#111] dark:text-white">Brisk</span>
               </motion.div>
             )}
             {collapsed && (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="w-7 h-7 rounded-lg bg-[#111] flex items-center justify-center mx-auto"
               >
                 <img src="/logo.png" alt="" className="w-4 h-4" style={{ filter: "brightness(0) invert(1)" }} />
@@ -157,7 +221,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Nav items */}
-        <nav className="flex-1 flex flex-col gap-0.5">
+        <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto">
           {NAV.map(({ href, icon: Icon, label }) => {
             const active = isActive(href);
             return (
@@ -179,10 +243,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   <AnimatePresence initial={false}>
                     {!collapsed && (
                       <motion.span
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: "auto" }}
-                        exit={{ opacity: 0, width: 0 }}
-                        transition={{ duration: 0.15 }}
+                        initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: "auto" }}
+                        exit={{ opacity: 0, width: 0 }} transition={{ duration: 0.15 }}
                         className="text-[13px] font-medium whitespace-nowrap overflow-hidden"
                       >
                         {label}
@@ -207,8 +269,27 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </button>
         )}
 
+        {/* ── Usage bars (only when expanded and usage loaded) ── */}
+        <AnimatePresence>
+          {!collapsed && usage && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="px-2 pt-3 pb-1"
+              style={{ borderTop: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(0,0,0,0.05)" }}
+            >
+              <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 mb-2.5 px-0.5">Usage</p>
+              <UsageBar label="Projects" used={usage.projects.used} limit={usage.projects.limit} />
+              <UsageBar label="Tasks"    used={usage.tasks.used}    limit={usage.tasks.limit}    />
+              <UsageBar label="Clients"  used={usage.clients.used}  limit={usage.clients.limit}  />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Bottom: settings + user */}
-        <div className="mt-3 flex flex-col gap-0.5 border-t pt-3" style={{ borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }}>
+        <div className="mt-2 flex flex-col gap-0.5 border-t pt-3" style={{ borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }}>
           {[
             { href: "/dashboard/billing",  icon: CreditCard,   label: "Billing"  },
             { href: "/dashboard/settings", icon: SettingsIcon, label: "Settings" },
@@ -217,8 +298,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <div
                 className="flex items-center rounded-xl cursor-pointer transition-colors"
                 style={{
-                  gap: collapsed ? 0 : 10,
-                  padding: collapsed ? "8px" : "8px 10px",
+                  gap: collapsed ? 0 : 10, padding: collapsed ? "8px" : "8px 10px",
                   justifyContent: collapsed ? "center" : "flex-start",
                   color: isDark ? "#9CA3AF" : "#6B7280",
                 }}
@@ -283,18 +363,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       >
         {/* Top bar */}
         <div
-          className="flex items-center justify-between mb-5"
+          className="flex items-center justify-between mb-4"
           style={{
             background: isDark ? "rgba(22,22,22,0.95)" : "rgba(255,255,255,0.85)",
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
+            backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
             border: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.06)",
-            borderRadius: 14,
-            padding: "8px 14px",
+            borderRadius: 14, padding: "8px 14px",
             boxShadow: isDark ? "0 1px 4px rgba(0,0,0,0.3)" : "0 1px 4px rgba(0,0,0,0.04)",
           }}
         >
-          {/* Search */}
           <button
             onClick={() => setSearchOpen(true)}
             className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
@@ -305,9 +382,38 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               style={{ background: isDark ? "rgba(255,255,255,0.08)" : "#F0F0F0", color: isDark ? "#777" : "#999" }}>⌘K</span>
           </button>
           <div className="flex items-center gap-2">
+            {/* Trial pill in topbar */}
+            {isOnTrial && (
+              <Link href="/dashboard/billing">
+                <div
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-opacity hover:opacity-80"
+                  style={{
+                    background: subInfo!.trialDaysLeft <= 5
+                      ? (isDark ? "rgba(239,68,68,0.15)" : "#FEF2F2")
+                      : (isDark ? "rgba(245,158,11,0.15)" : "#FFFBEB"),
+                    color: subInfo!.trialDaysLeft <= 5
+                      ? (isDark ? "#F87171" : "#DC2626")
+                      : (isDark ? "#FCD34D" : "#B45309"),
+                    border: subInfo!.trialDaysLeft <= 5
+                      ? (isDark ? "1px solid rgba(239,68,68,0.3)" : "1px solid #FECACA")
+                      : (isDark ? "1px solid rgba(245,158,11,0.3)" : "1px solid #FDE68A"),
+                  }}
+                >
+                  <Clock className="w-3 h-3" />
+                  {subInfo!.trialDaysLeft}d left in trial
+                </div>
+              </Link>
+            )}
+            {isExpired && (
+              <Link href="/dashboard/billing">
+                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/40 hover:opacity-80 transition-opacity">
+                  <AlertTriangle className="w-3 h-3" />
+                  Trial ended — Upgrade
+                </div>
+              </Link>
+            )}
             <Link href="/dashboard/notifications"
               className="relative p-2 rounded-xl text-gray-400 transition-colors"
-              style={{}}
               onMouseEnter={e => (e.currentTarget.style.background = isDark ? "rgba(255,255,255,0.06)" : "#F9FAFB")}
               onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
             >
@@ -321,14 +427,125 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Page content */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-        >
-          {children}
-        </motion.div>
+        {/* ── Trial banner (active trial, not dismissed) ── */}
+        <AnimatePresence>
+          {isOnTrial && !bannerDismissed && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center justify-between gap-4 rounded-2xl px-5 py-3 mb-4"
+              style={{
+                background: subInfo!.trialDaysLeft <= 5
+                  ? (isDark ? "rgba(239,68,68,0.1)" : "#FEF2F2")
+                  : (isDark ? "rgba(245,158,11,0.1)" : "#FFFBEB"),
+                border: subInfo!.trialDaysLeft <= 5
+                  ? (isDark ? "1px solid rgba(239,68,68,0.25)" : "1px solid #FECACA")
+                  : (isDark ? "1px solid rgba(245,158,11,0.25)" : "1px solid #FDE68A"),
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <Clock className="w-4 h-4 shrink-0"
+                  style={{ color: subInfo!.trialDaysLeft <= 5 ? "#EF4444" : "#F59E0B" }} />
+                <div>
+                  <p className="text-[13px] font-semibold"
+                    style={{ color: subInfo!.trialDaysLeft <= 5
+                      ? (isDark ? "#F87171" : "#DC2626")
+                      : (isDark ? "#FCD34D" : "#92400E") }}>
+                    {subInfo!.trialDaysLeft <= 5
+                      ? `Only ${subInfo!.trialDaysLeft} day${subInfo!.trialDaysLeft !== 1 ? "s" : ""} left in your free trial`
+                      : `${subInfo!.trialDaysLeft} days left in your free trial`}
+                  </p>
+                  <p className="text-[11px] text-gray-400">
+                    Includes up to {subInfo!.limits.projects} projects, {subInfo!.limits.tasks} tasks & {subInfo!.limits.clients} clients.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link href="/dashboard/billing">
+                  <motion.div
+                    whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold cursor-pointer"
+                    style={{ background: isDark ? "#fff" : "#111", color: isDark ? "#111" : "#fff" }}
+                  >
+                    <Zap className="w-3.5 h-3.5" /> Upgrade now
+                  </motion.div>
+                </Link>
+                <button
+                  onClick={() => setBannerDismissed(true)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── Trial expired paywall (only show outside billing page) ── */}
+        {isExpired && !isBillingPage ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.25 }}
+            className="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center"
+          >
+            <div
+              className="max-w-md w-full rounded-3xl p-10"
+              style={{
+                background: isDark ? "#161616" : "#fff",
+                border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid #E5E7EB",
+                boxShadow: isDark ? "0 8px 32px rgba(0,0,0,0.5)" : "0 8px 32px rgba(0,0,0,0.08)",
+              }}
+            >
+              {/* Icon */}
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
+                style={{ background: isDark ? "rgba(239,68,68,0.12)" : "#FEF2F2", border: isDark ? "1px solid rgba(239,68,68,0.2)" : "1px solid #FECACA" }}>
+                <AlertTriangle className="w-7 h-7 text-red-500" />
+              </div>
+              <h2 className="text-xl font-extrabold mb-2" style={{ color: isDark ? "#F9FAFB" : "#111", letterSpacing: "-0.3px" }}>
+                Your free trial has ended
+              </h2>
+              <p className="text-[13px] text-gray-400 leading-relaxed mb-6">
+                Your 30-day trial is over. Upgrade to a plan to keep your projects, tasks, and data and continue using Brisk.
+              </p>
+
+              {/* Plan teaser */}
+              <div className="rounded-2xl p-5 mb-6 text-left"
+                style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#F9FAFB", border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid #F3F4F6" }}>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-3">What you get on Starter</p>
+                {["Up to 5 projects", "10 clients", "Unlimited tasks", "Invoicing & finance", "Calendar & meetings"].map(f => (
+                  <div key={f} className="flex items-center gap-2 mb-1.5 text-[13px]" style={{ color: isDark ? "#D1D5DB" : "#374151" }}>
+                    <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ background: isDark ? "#fff" : "#111" }}>
+                      <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+                        <path d="M2 5l2.5 2.5L8 3" stroke={isDark ? "#111" : "#fff"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    {f}
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/dashboard/billing">
+                <motion.div
+                  whileHover={{ y: -2, boxShadow: "0 8px 24px rgba(0,0,0,0.2)" }}
+                  whileTap={{ scale: 0.97 }}
+                  className="w-full h-11 rounded-2xl flex items-center justify-center gap-2 text-[14px] font-bold cursor-pointer"
+                  style={{ background: isDark ? "#fff" : "#111", color: isDark ? "#111" : "#fff" }}
+                >
+                  <Zap className="w-4 h-4" /> View Plans & Upgrade
+                </motion.div>
+              </Link>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            {children}
+          </motion.div>
+        )}
       </motion.div>
 
       {/* ── Command palette ── */}
@@ -342,12 +559,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <CommandGroup key={group} heading={group}>
                 {items.map(({ href, icon: Icon, label }) => (
                   <CommandItem
-                    key={href}
-                    value={label}
-                    onSelect={() => {
-                      navigate(href);
-                      setSearchOpen(false);
-                    }}
+                    key={href} value={label}
+                    onSelect={() => { navigate(href); setSearchOpen(false); }}
                     className="cursor-pointer"
                   >
                     <Icon className="mr-2 h-4 w-4 opacity-60" />

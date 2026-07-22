@@ -1,11 +1,14 @@
 import { Router, type IRouter } from 'express';
+import { eq } from 'drizzle-orm';
+import { db, profilesTable } from '@workspace/db';
 import { requireAuth, type AuthRequest } from '../middlewares/auth';
 import { stripeStorage } from '../stripeStorage';
 import { getUncachableStripeClient } from '../stripeClient';
+import { computeTrialInfo, TRIAL_DAYS, PLAN_LIMITS } from './usage';
 
 const router: IRouter = Router();
 
-// Get available prices — fetched live from Stripe API (works with restricted keys)
+// Get available prices — fetched live from Stripe API
 router.get('/billing/prices', async (_req, res): Promise<void> => {
   try {
     const stripe = await getUncachableStripeClient();
@@ -40,20 +43,53 @@ router.get('/billing/prices', async (_req, res): Promise<void> => {
   }
 });
 
-// Get user subscription status
+// Get user subscription + trial status
 router.get('/billing/subscription', requireAuth, async (req, res): Promise<void> => {
   try {
     const { userId } = req as AuthRequest;
-    const profile = await stripeStorage.getProfileByClerkId(userId);
+    const [profile] = await db
+      .select()
+      .from(profilesTable)
+      .where(eq(profilesTable.clerkId, userId));
 
-    if (!profile?.stripeSubscriptionId) {
-      res.json({ subscription: null, plan: profile?.plan ?? 'starter' });
+    if (!profile) {
+      res.status(404).json({ error: 'Profile not found' });
+      return;
+    }
+
+    const { isOnTrial, isTrialExpired, trialDaysLeft, trialEndsAt, tier } =
+      computeTrialInfo(profile);
+
+    const limits = PLAN_LIMITS[tier];
+
+    // Base response (no Stripe subscription)
+    if (!profile.stripeSubscriptionId) {
+      res.json({
+        subscription: null,
+        plan: profile.plan,
+        isOnTrial,
+        isTrialExpired,
+        trialDaysLeft,
+        trialDays: TRIAL_DAYS,
+        trialEndsAt: trialEndsAt.toISOString(),
+        limits,
+      });
       return;
     }
 
     const stripe = await getUncachableStripeClient();
     const subscription = await stripe.subscriptions.retrieve(profile.stripeSubscriptionId);
-    res.json({ subscription, plan: profile.plan });
+
+    res.json({
+      subscription,
+      plan: profile.plan,
+      isOnTrial: false,
+      isTrialExpired: false,
+      trialDaysLeft: 0,
+      trialDays: TRIAL_DAYS,
+      trialEndsAt: trialEndsAt.toISOString(),
+      limits,
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -78,7 +114,6 @@ router.post('/billing/checkout', requireAuth, async (req, res): Promise<void> =>
 
     const stripe = await getUncachableStripeClient();
 
-    // Create or reuse Stripe customer
     let customerId = profile.stripeCustomerId;
     if (!customerId) {
       const customer = await stripe.customers.create({
@@ -108,7 +143,7 @@ router.post('/billing/checkout', requireAuth, async (req, res): Promise<void> =>
   }
 });
 
-// Create customer portal session (manage existing subscription)
+// Create customer portal session
 router.post('/billing/portal', requireAuth, async (req, res): Promise<void> => {
   try {
     const { userId } = req as AuthRequest;

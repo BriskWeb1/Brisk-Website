@@ -12,6 +12,7 @@ export const profilesTable = pgTable("profiles", {
   plan: text("plan").notNull().default("starter"),
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
+  trialStartedAt: timestamp("trial_started_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

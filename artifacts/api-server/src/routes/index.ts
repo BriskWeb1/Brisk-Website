@@ -15,6 +15,7 @@ import notificationsRouter from "./notifications";
 import billingRouter from "./billing";
 import projectCollabRouter from "./project-collab";
 import gmailRouter from "./gmail";
+import usageRouter from "./usage";
 
 const router: IRouter = Router();
 
@@ -34,5 +35,6 @@ router.use(notificationsRouter);
 router.use(billingRouter);
 router.use(projectCollabRouter);
 router.use(gmailRouter);
+router.use(usageRouter);
 
 export default router;

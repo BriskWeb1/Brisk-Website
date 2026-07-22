@@ -408,14 +408,14 @@ export default function Landing() {
                     <FormField control={form.control} name="name" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-sm font-semibold text-[#111]">Name</FormLabel>
-                        <FormControl><Input placeholder="Jane Doe" {...field} /></FormControl>
+                        <FormControl><Input placeholder="Jane Doe" className="bg-white text-gray-900 border-gray-200 placeholder:text-gray-400" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={form.control} name="email" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-sm font-semibold text-[#111]">Email</FormLabel>
-                        <FormControl><Input placeholder="jane@example.com" {...field} /></FormControl>
+                        <FormControl><Input placeholder="jane@example.com" className="bg-white text-gray-900 border-gray-200 placeholder:text-gray-400" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -423,7 +423,7 @@ export default function Landing() {
                   <FormField control={form.control} name="subject" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-sm font-semibold text-[#111]">Subject</FormLabel>
-                      <FormControl><Input placeholder="How can we help?" {...field} /></FormControl>
+                      <FormControl><Input placeholder="How can we help?" className="bg-white text-gray-900 border-gray-200 placeholder:text-gray-400" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -431,7 +431,7 @@ export default function Landing() {
                     <FormItem>
                       <FormLabel className="text-sm font-semibold text-[#111]">Message</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Type your message here..." className="min-h-[140px]" {...field} />
+                        <Textarea placeholder="Type your message here..." className="min-h-[140px] bg-white text-gray-900 border-gray-200 placeholder:text-gray-400" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

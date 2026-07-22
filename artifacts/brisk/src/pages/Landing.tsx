@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
 import {
-  ArrowRight, Check, Zap,
+  ArrowRight, Check, Zap, Clock,
   FolderKanban, CheckCircle, DollarSign, Users, Video, FileText
 } from "lucide-react";
 import {
@@ -69,7 +69,7 @@ const FAQS = [
   { q: "How secure is my data?",           a: "We use AES-256 encryption at rest and TLS 1.3 in transit. Brisk is fully compliant with SOC 2 and GDPR. Your data is yours — we never sell it." },
   { q: "Can I cancel anytime?",            a: "Yes. No long-term contracts unless you explicitly choose an annual plan. Cancel your monthly or yearly plan directly from billing settings, no questions asked." },
   { q: "Can I switch plans later?",        a: "Absolutely. Upgrade or downgrade at any time. Prorated charges or credits are automatically applied to your account." },
-  { q: "Do you offer a free trial?",       a: "Yes — all paid plans come with a 14-day free trial so you can experience the full power of Brisk before committing." },
+  { q: "Do you offer a free trial?",       a: "Yes — every new account starts with a full 30-day free trial, no credit card required. You get access to all features during the trial, and you can upgrade to a paid plan at any time before it ends." },
 ];
 
 const contactSchema = z.object({
@@ -121,8 +121,8 @@ export default function Landing() {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="inline-flex items-center gap-2 text-xs font-semibold bg-white/10 border border-white/10 rounded-full px-4 py-1.5 mb-8"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Now in public beta — try for free
+            <Clock className="w-3.5 h-3.5 text-emerald-400" />
+            30-day free trial — no credit card required
           </motion.div>
 
           <motion.h1
@@ -158,7 +158,7 @@ export default function Landing() {
                 whileTap={{ scale: 0.97 }}
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-white text-[#111] px-8 text-sm font-bold cursor-pointer"
               >
-                Start for free <ArrowRight className="w-4 h-4" />
+                Start free trial <ArrowRight className="w-4 h-4" />
               </motion.div>
             </Link>
             <a href="#pricing">
@@ -169,6 +169,24 @@ export default function Landing() {
                 View pricing
               </motion.div>
             </a>
+          </motion.div>
+
+          {/* Trial trust row */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.55 }}
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6"
+          >
+            {[
+              { icon: "✓", text: "30 days free" },
+              { icon: "✓", text: "No credit card needed" },
+              { icon: "✓", text: "Cancel anytime" },
+            ].map(({ icon, text }) => (
+              <span key={text} className="flex items-center gap-1.5 text-[12px] font-medium text-white/35">
+                <span className="text-emerald-400">{icon}</span> {text}
+              </span>
+            ))}
           </motion.div>
         </div>
       </section>
@@ -237,7 +255,12 @@ export default function Landing() {
                 whileHover={{ y: -4, boxShadow: "0 12px 32px rgba(0,0,0,0.08)" }}
                 className="bg-white rounded-3xl border border-[#E5E7EB] p-8 h-full flex flex-col"
               >
-                <h3 className="text-xl font-extrabold text-[#111] mb-1">Starter</h3>
+                <div className="flex items-center justify-between mb-1">
+                  <h3 className="text-xl font-extrabold text-[#111]">Starter</h3>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full">
+                    <Clock className="w-3 h-3" /> 30-day free trial
+                  </span>
+                </div>
                 <p className="text-sm text-gray-400 mb-6">Perfect for freelancers and individuals.</p>
                 <div className="mb-7">
                   <span className="text-5xl font-extrabold text-[#111]" style={{ letterSpacing: "-1px" }}>${starterPrice}</span>
@@ -260,9 +283,10 @@ export default function Landing() {
                     whileTap={{ scale: 0.98 }}
                     className="flex w-full h-12 items-center justify-center rounded-2xl bg-[#111] text-white text-sm font-bold cursor-pointer transition-colors"
                   >
-                    Get started free
+                    Start 30-day free trial
                   </motion.div>
                 </Link>
+                <p className="text-center text-[11px] text-gray-400 mt-3">No credit card required</p>
               </motion.div>
             </FadeUp>
 
@@ -274,6 +298,9 @@ export default function Landing() {
               >
                 <div className="absolute top-6 right-6 flex items-center gap-1.5 bg-white/15 border border-white/10 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
                   <Zap className="w-3 h-3" /> Most Popular
+                </div>
+                <div className="absolute top-6 left-8 flex items-center gap-1 bg-emerald-500/20 border border-emerald-400/20 text-emerald-300 text-[10px] font-bold px-2.5 py-1 rounded-full">
+                  <Clock className="w-3 h-3" /> 30-day free trial
                 </div>
                 <div className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full blur-[60px] bg-white/5 pointer-events-none" />
                 <h3 className="text-xl font-extrabold text-white mb-1">Professional</h3>
@@ -293,15 +320,16 @@ export default function Landing() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/dashboard/billing">
+                <Link href="/sign-up">
                   <motion.div
                     whileHover={{ boxShadow: "0 8px 24px rgba(255,255,255,0.15)" }}
                     whileTap={{ scale: 0.98 }}
                     className="flex w-full h-12 items-center justify-center rounded-2xl bg-white text-[#111] text-sm font-bold cursor-pointer"
                   >
-                    Upgrade to Professional
+                    Start 30-day free trial
                   </motion.div>
                 </Link>
+                <p className="text-center text-[11px] text-white/30 mt-3">No credit card required</p>
               </motion.div>
             </FadeUp>
           </div>
@@ -309,7 +337,7 @@ export default function Landing() {
           {/* Guarantee row */}
           <FadeUp delay={0.2}>
             <div className="flex flex-wrap items-center justify-center gap-8 mt-12">
-              {["✓  7-day money-back guarantee","✓  Cancel anytime, no questions","✓  Instant access after payment","✓  SOC 2 compliant"].map(t => (
+              {["✓  30-day free trial, no card needed","✓  7-day money-back guarantee","✓  Cancel anytime, no questions","✓  SOC 2 compliant"].map(t => (
                 <span key={t} className="text-sm text-gray-400 font-medium">{t}</span>
               ))}
             </div>
@@ -414,21 +442,24 @@ export default function Landing() {
             </h2>
             <p className="text-white/40 mb-10 leading-relaxed">
               Join thousands of teams already using Brisk to manage their work and business.
+              <br />
+              <span className="text-white/25">Start your 30-day free trial — no credit card required.</span>
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/sign-up">
                 <motion.div
                   whileHover={{ scale: 1.03, boxShadow: "0 8px 32px rgba(255,255,255,0.15)" }}
                   whileTap={{ scale: 0.97 }}
-                  className="inline-flex h-12 items-center rounded-full bg-white text-[#111] px-8 text-sm font-bold cursor-pointer"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-white text-[#111] px-8 text-sm font-bold cursor-pointer"
                 >
-                  Create your workspace
+                  <Clock className="w-4 h-4" /> Start free trial
                 </motion.div>
               </Link>
               <a href="#pricing" className="text-sm font-medium text-white/40 hover:text-white transition-colors">
                 Compare plans →
               </a>
             </div>
+            <p className="text-white/20 text-xs mt-5">30 days free · No credit card · Cancel anytime</p>
           </FadeUp>
         </div>
       </section>

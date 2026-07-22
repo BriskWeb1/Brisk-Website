@@ -9,3 +9,4 @@ export * from "./clients";
 export * from "./notes";
 export * from "./notifications";
 export * from "./project_collab";
+export * from "./contact_messages";

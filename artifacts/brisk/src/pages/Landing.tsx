@@ -85,13 +85,27 @@ export default function Landing() {
   const proPrice     = isYearly ? 24 : 29;
 
   const { toast } = useToast();
+  const [contactLoading, setContactLoading] = useState(false);
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
     defaultValues: { name: "", email: "", subject: "", message: "" },
   });
-  const onSubmit = () => {
-    toast({ title: "Message sent", description: "We'll get back to you as soon as possible." });
-    form.reset();
+  const onSubmit = async (data: z.infer<typeof contactSchema>) => {
+    setContactLoading(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to send");
+      toast({ title: "Message sent!", description: "We'll get back to you as soon as possible." });
+      form.reset();
+    } catch {
+      toast({ title: "Something went wrong", description: "Please try again or email us directly.", variant: "destructive" });
+    } finally {
+      setContactLoading(false);
+    }
   };
 
   return (
@@ -422,8 +436,8 @@ export default function Landing() {
                       <FormMessage />
                     </FormItem>
                   )} />
-                  <Button type="submit" className="w-full rounded-full h-12 text-sm font-bold">
-                    Send Message
+                  <Button type="submit" disabled={contactLoading} className="w-full rounded-full h-12 text-sm font-bold">
+                    {contactLoading ? "Sending…" : "Send Message"}
                   </Button>
                 </form>
               </Form>

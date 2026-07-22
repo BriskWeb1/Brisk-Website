@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useListNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from "@workspace/api-client-react";
-import { Bell, Check, CheckSquare, Mail, RefreshCw, AlertCircle } from "lucide-react";
+import { Bell, Check, CheckSquare, Mail, RefreshCw, AlertCircle, MessageSquare } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListNotificationsQueryKey } from "@workspace/api-client-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -20,6 +20,16 @@ interface GmailMessage {
   internalDate: string;
   snippet: string;
   isUnread: boolean;
+}
+
+interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -56,7 +66,7 @@ function avatarColor(str: string): string {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-type Source = "notifications" | "gmail";
+type Source = "notifications" | "gmail" | "contact";
 type Filter = "all" | "unread";
 
 export default function Notifications() {
@@ -78,6 +88,12 @@ export default function Notifications() {
   const [gmailLoading, setGmailLoading] = useState(false);
   const [gmailError, setGmailError] = useState<string | null>(null);
   const [markingRead, setMarkingRead] = useState<Set<string>>(new Set());
+
+  // — Contact messages state —
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [markingContactRead, setMarkingContactRead] = useState<Set<number>>(new Set());
 
   // ── Fetch Gmail ──────────────────────────────────────────────────────────
 
@@ -106,6 +122,47 @@ export default function Notifications() {
       fetchGmail();
     }
   }, [source]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Fetch Contact messages ────────────────────────────────────────────────
+
+  const fetchContact = useCallback(async () => {
+    setContactLoading(true);
+    setContactError(null);
+    try {
+      const token = await getToken();
+      const r = await fetch("/api/contact/messages", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      setContactMessages(await r.json());
+    } catch (e: any) {
+      setContactError(e.message ?? "Failed to load contact messages");
+    } finally {
+      setContactLoading(false);
+    }
+  }, [getToken]);
+
+  useEffect(() => {
+    if (source === "contact" && contactMessages.length === 0 && !contactLoading) {
+      fetchContact();
+    }
+  }, [source]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleContactMarkRead = async (id: number) => {
+    setMarkingContactRead((s) => new Set(s).add(id));
+    try {
+      const token = await getToken();
+      await fetch(`/api/contact/messages/${id}/read`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setContactMessages((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, isRead: true } : m)),
+      );
+    } finally {
+      setMarkingContactRead((s) => { const next = new Set(s); next.delete(id); return next; });
+    }
+  };
 
   // ── Gmail mark-as-read ───────────────────────────────────────────────────
 
@@ -148,6 +205,10 @@ export default function Notifications() {
   const filteredGmail =
     filter === "unread" ? gmailMessages.filter((m) => m.isUnread) : gmailMessages;
   const unreadGmailCount = gmailMessages.filter((m) => m.isUnread).length;
+
+  const filteredContact =
+    filter === "unread" ? contactMessages.filter((m) => !m.isRead) : contactMessages;
+  const unreadContactCount = contactMessages.filter((m) => !m.isRead).length;
 
   // ── Styles ───────────────────────────────────────────────────────────────
 
@@ -240,6 +301,7 @@ export default function Notifications() {
             >
               <SourcePill value="notifications" label="Notifications" count={unreadNotifCount} />
               <SourcePill value="gmail" label="Gmail" count={unreadGmailCount} />
+              <SourcePill value="contact" label="Contact" count={unreadContactCount} />
             </div>
 
             {/* Filter */}
@@ -274,6 +336,18 @@ export default function Notifications() {
                 className="bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/10 text-gray-700 dark:text-gray-200 rounded-xl px-3 py-1.5 text-[13px] font-semibold flex items-center gap-2 disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${gmailLoading ? "animate-spin" : ""}`} />
+                Refresh
+              </motion.button>
+            )}
+            {source === "contact" && (
+              <motion.button
+                whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                whileTap={{ scale: 0.98 }}
+                onClick={fetchContact}
+                disabled={contactLoading}
+                className="bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/10 text-gray-700 dark:text-gray-200 rounded-xl px-3 py-1.5 text-[13px] font-semibold flex items-center gap-2 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${contactLoading ? "animate-spin" : ""}`} />
                 Refresh
               </motion.button>
             )}
@@ -447,6 +521,109 @@ export default function Notifications() {
                               {markingRead.has(msg.id) ? "Marking…" : "Mark as read"}
                             </motion.button>
                           )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* ── Contact messages ── */}
+            {source === "contact" && (
+              <motion.div key="contact" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+                {contactLoading ? (
+                  <div className="p-6 space-y-4">
+                    {[...Array(4)].map((_, i) => (
+                      <div key={i} className="flex gap-4 animate-pulse">
+                        <div className="w-9 h-9 rounded-full shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#F3F4F6" }} />
+                        <div className="flex-1 space-y-2 pt-1">
+                          <div className="h-3 rounded-full w-1/4" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#F3F4F6" }} />
+                          <div className="h-3 rounded-full w-1/2" style={{ background: isDark ? "rgba(255,255,255,0.05)" : "#F5F5F5" }} />
+                          <div className="h-3 rounded-full w-3/4" style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#FAFAFA" }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : contactError ? (
+                  <div className="flex flex-col items-center justify-center py-16 px-6 gap-3">
+                    <div className="w-11 h-11 rounded-full flex items-center justify-center" style={{ background: isDark ? "rgba(239,68,68,0.12)" : "#FEF2F2" }}>
+                      <AlertCircle className="w-5 h-5 text-red-500" />
+                    </div>
+                    <p className="text-[13px] font-semibold text-red-500">Failed to load messages</p>
+                    <p className="text-[12px] text-gray-400 text-center max-w-xs">{contactError}</p>
+                    <button onClick={fetchContact} className="mt-1 text-[12px] font-semibold px-4 py-2 rounded-xl" style={{ background: isDark ? "rgba(255,255,255,0.08)" : "#F3F4F6", color: isDark ? "#fff" : "#111" }}>
+                      Try again
+                    </button>
+                  </div>
+                ) : filteredContact.length === 0 ? (
+                  <EmptyState
+                    icon={MessageSquare}
+                    title="No contact messages"
+                    description={filter === "unread" ? "No unread contact form submissions." : "No one has contacted you yet."}
+                  />
+                ) : (
+                  <div>
+                    {filteredContact.map((msg, i) => (
+                      <div
+                        key={msg.id}
+                        className="flex items-start gap-4 px-5 py-4 transition-colors relative"
+                        style={{
+                          borderBottom: i < filteredContact.length - 1 ? divider : "none",
+                          background: !msg.isRead ? unreadRowBg : "transparent",
+                        }}
+                      >
+                        {!msg.isRead && (
+                          <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ background: isDark ? "rgba(255,255,255,0.4)" : "#111" }} />
+                        )}
+
+                        {/* Sender avatar */}
+                        <div
+                          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-[13px] font-bold text-white"
+                          style={{ background: avatarColor(msg.email) }}
+                        >
+                          {initials(msg.name) || <MessageSquare className="w-4 h-4" />}
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 min-w-0 pt-0.5">
+                          <div className="flex justify-between items-start gap-4 mb-0.5">
+                            <div className="min-w-0">
+                              <span className={`text-[13px] ${!msg.isRead ? "font-bold text-[#111] dark:text-white" : "font-medium text-gray-500 dark:text-gray-400"}`}>
+                                {msg.name}
+                              </span>
+                              <span className="text-[12px] text-gray-400 ml-2">· {msg.email}</span>
+                            </div>
+                            <span className="text-[11px] font-medium shrink-0 pt-0.5 text-gray-400">
+                              {new Date(msg.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          </div>
+                          <p className={`text-[13px] mb-1 ${!msg.isRead ? "font-semibold text-[#111] dark:text-white" : "text-gray-500 dark:text-gray-400"}`}>
+                            {msg.subject}
+                          </p>
+                          <p className="text-[12px] text-gray-400 dark:text-gray-500 leading-relaxed mb-3 whitespace-pre-wrap">
+                            {msg.message}
+                          </p>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <a
+                              href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject)}`}
+                              className="inline-flex items-center gap-1.5 bg-[#111] dark:bg-white text-white dark:text-[#111] rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                            >
+                              <Mail className="w-3.5 h-3.5" /> Reply via email
+                            </a>
+                            {!msg.isRead && (
+                              <motion.button
+                                whileHover={{ y: -1 }}
+                                whileTap={{ scale: 0.98 }}
+                                disabled={markingContactRead.has(msg.id)}
+                                onClick={() => handleContactMarkRead(msg.id)}
+                                className="bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/10 text-gray-700 dark:text-gray-200 rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                {markingContactRead.has(msg.id) ? "Marking…" : "Mark as read"}
+                              </motion.button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
